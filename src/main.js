@@ -5,7 +5,6 @@ import { focus } from "@alpinejs/focus";
 import 'iconify-icon';
 window.Alpine = Alpine;
 Alpine.plugin(focus);
-Alpine.start();
 Aos.init();
 
 function preventDefaults(e) {
@@ -19,8 +18,6 @@ const dropArea = document.querySelector(".form__label--upload-placeholder");
 ["dragenter", "dragover", "dragleave", "drop"].forEach((eventName) => {
     dropArea.addEventListener(eventName, preventDefaults, false);
 });
-
-// TODO: Handle active class
 
 const handleFile = (file, previewImgContainer) => {
     // Only accept image
@@ -59,7 +56,6 @@ const handleFile = (file, previewImgContainer) => {
     };
 };
 const imagePreviewEle = dropArea.querySelector(".image-preview");
-console.log(imagePreviewEle)
 const previewImage = (e) => {
     const dt = e.dataTransfer;
     const files = e.target.files || dt.files;
@@ -70,7 +66,12 @@ const previewImage = (e) => {
 };
 
 const uploadFileInput = document.getElementById("receipt-upload");
-
+document.addEventListener('alpine:init', () => {
+    Alpine.data('datas', () => ({ startDate: '30th Apr 2025', endDate: '30th Apr 2025', showFormTitle: true, showHTP: true, modalIsOpen: false }))
+})
 // Attach Event to Element
 dropArea.addEventListener("drop", previewImage, false);
 uploadFileInput.addEventListener("change", previewImage);
+
+
+Alpine.start();

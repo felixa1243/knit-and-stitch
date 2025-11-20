@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="theme-b">
 
 <head>
   <meta charset="UTF-8" />
@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./src/style.css">
 </head>
 
-<body x-data="{startDate:'30th Apr 2025',endDate:'30th Apr 2025',showFormTitle:true,showHTP:true,modalIsOpen: false}">
+<body x-data="datas">
   <div class="flex items-center justify-center w-full min-h-screen bg-slate-300">
     <h2 class="text-4xl">HERO</h2>
   </div>
@@ -127,16 +127,15 @@
     </div>
   </div>
   <div x-cloak x-show="modalIsOpen" x-transition.opacity.duration.200ms x-trap.inert.noscroll="modalIsOpen"
-    x-on:keydown.esc.window="modalIsOpen = false" x-on:click.self="modalIsOpen = false"
-    class="fixed inset-0 z-[100] flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8"
-    role="dialog" aria-modal="true" aria-labelledby="defaultModalTitle">
+    x-on:keydown.esc.window="modalIsOpen = false" x-on:click.self="modalIsOpen = false" class="modal" role="dialog"
+    aria-modal="true" aria-labelledby="defaultModalTitle">
     <!-- Modal Dialog -->
     <div x-show="modalIsOpen"
       x-transition:enter="transition ease-out duration-200 delay-100 motion-reduce:transition-opacity"
       x-transition:enter-start="opacity-0 scale-50" x-transition:enter-end="opacity-100 scale-100"
-      class="flex max-w-[600px] flex-col overflow-auto rounded-xl border border-gray-300 bg-white max-h-[80vh] no-scrollbar">
+      class="modal-backdrop no-scrollbar">
       <!-- Dialog Header -->
-      <div class="flex items-center justify-center p-4 text-4xl relative">
+      <div class="modal-header">
         <h3 id="defaultModalTitle" class="font-semibold tracking-wide text-black text-center">Terms &amp;
           Conditions
         </h3>
@@ -148,7 +147,7 @@
         </button>
       </div>
       <!-- Dialog Body -->
-      <div class="px-10 py-3">
+      <div class="modal-body">
         <div class="px-5">
           <ol class="list-decimal text-xl flex flex-col gap-3">
             <li>

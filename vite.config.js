@@ -4,5 +4,9 @@ export default defineConfig({
     plugins: [
         tailwindcss()
     ],
+    build: {
+        cssMinify: false,
+        minify: false
+    },
     html: 'index.html',
 });
