@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+[x-cloak] {
+    display: none !important;
+}
+
 @layer base {
     .modal {
         @apply fixed inset-0 z-[100] flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8
