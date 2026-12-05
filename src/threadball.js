@@ -8,4 +8,9 @@ threadball({
 
     modal: null, // name of the open <x-modal>, or null
     selectedPost: null, // set by <x-posts>, shown by the "post" modal
+
+    cart: [], // lines lifted up from <x-item-card>: { id, name, price, qty }; <x-cart> renders them
+    get cartCount() { return this.cart.reduce((n, line) => n + line.qty, 0); },
+    get cartTotal() { return this.cart.reduce((sum, line) => sum + line.qty * line.price, 0); },
+    currency: 'USD', // ISO 4217 code used by money()
 });
