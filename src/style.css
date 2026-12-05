@@ -42,7 +42,7 @@
     /* Firefox */
 }
 
-.img-preview figure {
+.image-preview figure {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
