@@ -105,3 +105,19 @@ test('slot content is not indented twice', () => {
 test('missing stitches list throws', () => {
   assert.throws(() => stitchSections(shell, { title: 'Site', theme: 'theme-x' }, read), /stitches: \[\.\.\.\]/);
 });
+test('a component nests inside itself', () => {
+  assert.equal(expandComponents('<x-card>a<x-card>b</x-card>c</x-card>', rc), '<div class="card">a<div class="card">b</div>c</div>');
+  assert.equal(expandComponents('<x-card><x-card />x</x-card>', rc), '<div class="card"><div class="card"></div>x</div>');
+  assert.equal(expandComponents('<x-card><x-card-x>y</x-card-x></x-card>', (n) => (n === 'card-x' ? '<i>{{slot}}</i>' : rc(n))), '<div class="card"><i>y</i></div>');
+  assert.throws(() => expandComponents('<x-card><x-card>b</x-card>', rc), /not closed/);
+});
+test('an id left out becomes unique per component', () => {
+  const field = (n) => '<label for="{{id}}"></label><input id="{{id}}">';
+  assert.equal(expandComponents('<x-field /><x-field />', field), '<label for="x-field-1"></label><input id="x-field-1"><label for="x-field-2"></label><input id="x-field-2">');
+  assert.equal(expandComponents('<x-field id="mine" />', field), '<label for="mine"></label><input id="mine">');
+});
+test('{{uid}} in a section is unique per instance, so a section can be listed twice', () => {
+  const sec = (n) => (n === 'f' ? '<h2 id="t-{{uid}}"></h2><x-field />' : null);
+  const out = stitchSections(shell, cfg(['f', 'f']), sec, () => '<input id="{{id}}">');
+  assert.match(out, /id="t-f-1"><\/h2><input id="x-field-1">\n<h2 id="t-f-2"><\/h2><input id="x-field-2">/);
+});

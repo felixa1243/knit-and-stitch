@@ -77,7 +77,7 @@ They take Tailwind variants, e.g. `lg:hover-lift`.
 Small reusable pieces are HTML files in `src/components/`. Use one in a section as an `<x-name>` tag; the build replaces it with the file's markup, so the output is still plain HTML.
 
 ```html
-<x-input label="Email" type="email" name="email" id="email" placeholder="Type your email" required />
+<x-input label="Email" type="email" name="email" placeholder="Type your email" required />
 <x-button type="submit" class="btn-primary w-full">Submit</x-button>
 <x-modal name="details" labelledby="detailsTitle">
   <x-modal-header id="detailsTitle" title="Details" />
@@ -87,16 +87,17 @@ Small reusable pieces are HTML files in `src/components/`. Use one in a section 
 
 - Attributes become `{{name}}` in the component file. Values may use double quotes, single quotes or none. A bare attribute such as `required` fills in its own name; an attribute you leave out is empty.
 - `{{attrs}}` receives every attribute the component file does not use by name, so `@click`, `x-on:*`, `data-*` and `aria-*` pass straight through (e.g. `<x-button @click="open = true">`).
-- What goes between the tags fills `{{slot}}`. Components can be nested.
+- What goes between the tags fills `{{slot}}`. Components can be nested, including inside another of the same name.
+- If a component uses `{{id}}` and you leave `id` out, it gets a unique one (`x-input-1`, `x-input-2`, …), so labels and inputs stay linked however many times the tag is used. Pass `id` when other markup needs to point at it.
 - End a tag with `/>` or a matching `</x-name>`. An unknown or unclosed component fails the build and names the problem.
 - Comments in a component file are usage notes and are dropped from the output. Each file starts with one showing its attributes.
 - A component with its own state puts `x-data="<name>"` on its root and ships `src/components/<name>.js` calling `knit('<name>', ...)` (see [the knitting vocabulary](#the-knitting-vocabulary)).
 
 | Component | Attributes |
 |-----------|------------|
-| `x-input` | `label`, `label-class`, `type`, `name`, `id`, `placeholder`, `autocomplete`, `class`, `required` |
-| `x-checkbox` | `name`, `id`, `required`; slot = label text |
-| `x-dropzone` | `label`, `name`, `id`, `accept`, `required` (any number per page, each with its own `id`; state in `dropzone.js`) |
+| `x-input` | `label`, `label-class`, `type`, `name`, `id` (optional), `placeholder`, `autocomplete`, `class`, `required` |
+| `x-checkbox` | `name`, `id` (optional), `required`; slot = label text |
+| `x-dropzone` | `label`, `name`, `id` (optional), `accept`, `required` (any number per page; state in `dropzone.js`) |
 | `x-button` | `type`, `class` (`btn-primary` or `btn-link`); slot = text |
 | `x-modal` | `name` (open it with `tighten('modal', '<name>')`, close with `loosen('modal')`), `labelledby`; slot = header and body |
 | `x-modal-header` | `id`, `title` |
@@ -199,7 +200,7 @@ Mistakes fail loudly: `tighten('nope', 1)` throws `Unknown settable thread "nope
 2. Optional state: create `src/sections/<name>.js` and call `knit('<name>', ...)` in it (use `x-data="<name>"` in the HTML). It is only loaded when the section is on the page. For DOM work outside Alpine, it may also export `init(root, Alpine)`, which runs once per matching element before Alpine starts.
 3. Add `<name>` to `stitches` in `site.config.js`.
 
-Listing the `form` section twice is not supported (fixed element IDs).
+A section can be listed more than once. Write `{{uid}}` where an id or name must differ per copy: it becomes `<name>-1`, `<name>-2`, … (the `form` section uses it for its agreement modal: `tighten('modal', 'agreement-{{uid}}')`).
 
 ## Commands
 

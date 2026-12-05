@@ -21,7 +21,7 @@
             </ol>
           </div>
           <div class="mt-5">
-            <x-button type="button" class="btn-link" @click="tighten('modal', 'agreement')">Agreement</x-button>
+            <x-button type="button" class="btn-link" @click="tighten('modal', 'agreement-{{uid}}')">Agreement</x-button>
           </div>
         </div>
       </div>
@@ -29,22 +29,22 @@
         <div class="flex flex-col gap-8 lg:gap-12 mx-auto w-full" :class="showGuide ? 'me-0 ms-auto' : 'mx-auto'">
           <div>
             <!-- action: point this at your backend endpoint -->
-            <form id="form__validate" class="card"
+            <form class="card"
               action="/submit" method="post" enctype="multipart/form-data" data-anim-duration="600" data-anim="zoom-in">
-              <x-dropzone label="Upload Image" name="image" id="image-upload" accept="image/*" required />
+              <x-dropzone label="Upload Image" name="image" accept="image/*" required />
               <div class="text-center mt-8" x-show="showFormTitle">
                 <h2 class="heading">Sign Up</h2>
                 <p class="text-muted mt-2" x-text="dateRangeLabel"></p>
               </div>
               <p class="text-center text-gray-700 mt-6">Add a descriptive message telling what your visitor is signing up for here.</p>
               <div class="grid gap-5 mt-8">
-                <x-input label="Full name" label-class="sr-only" type="text" name="fullname" id="fullname"
+                <x-input label="Full name" label-class="sr-only" type="text" name="fullname"
                   placeholder="Type your name" autocomplete="name" required />
-                <x-input label="Email" label-class="sr-only" type="email" name="email" id="email"
+                <x-input label="Email" label-class="sr-only" type="email" name="email"
                   placeholder="Type your email" autocomplete="email" required />
-                <x-checkbox name="consent" id="consent" required>
+                <x-checkbox name="consent" required>
                   I have read and accept the
-                  <x-button type="button" class="btn-link" @click="tighten('modal', 'agreement')">Agreement</x-button>
+                  <x-button type="button" class="btn-link" @click="tighten('modal', 'agreement-{{uid}}')">Agreement</x-button>
                 </x-checkbox>
                 <x-button type="submit" class="btn-primary w-full text-lg">Submit</x-button>
               </div>
@@ -54,8 +54,8 @@
       </div>
     </div>
   </div>
-  <x-modal name="agreement" labelledby="agreementTitle">
-    <x-modal-header id="agreementTitle" title="Agreement" />
+  <x-modal name="agreement-{{uid}}" labelledby="agreement-title-{{uid}}">
+    <x-modal-header id="agreement-title-{{uid}}" title="Agreement" />
     <x-modal-body>
       <div class="ps-5">
           <ol class="list-decimal text-base sm:text-lg flex flex-col gap-3">
