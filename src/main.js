@@ -67,7 +67,7 @@ const previewImage = (e) => {
 
 const uploadFileInput = document.getElementById("receipt-upload");
 document.addEventListener('alpine:init', () => {
-    Alpine.data('datas', () => ({ startDate: '30th Apr 2025', endDate: '30th Apr 2025', showFormTitle: true, showHTP: false, modalIsOpen: false }))
+    Alpine.data('form', () => ({ startDate: '30th Apr 2025', endDate: '30th Apr 2025', showFormTitle: true, showHTP: false, modalIsOpen: false }))
 })
 // Attach Event to Element
 dropArea.addEventListener("drop", previewImage, false);
