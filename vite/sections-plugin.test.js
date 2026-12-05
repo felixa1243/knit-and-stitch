@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { stitchSections } from './sections-plugin.js';
+
+const shell = '<html lang="en" class="old"><head><title>Vite App</title></head><body><!-- sections --></body></html>';
+const files = { hero: '<section data-section="hero">H</section>', footer: '<footer data-section="footer">F</footer>' };
+const read = (n) => files[n] ?? null;
+const cfg = (sections) => ({ title: 'Brand', theme: 'theme-x', sections });
+
+test('stitches sections in config order', () => {
+  const out = stitchSections(shell, cfg(['footer', 'hero']), read);
+  assert.ok(out.indexOf('>F<') < out.indexOf('>H<'));
+  assert.ok(!out.includes('<!-- sections -->'));
+});
+test('sets title and theme class', () => {
+  const out = stitchSections(shell, cfg([]), read);
+  assert.match(out, /<title>Brand<\/title>/);
+  assert.match(out, /<html lang="en" class="theme-x">/);
+});
+test('duplicate section renders twice', () => {
+  assert.equal(stitchSections(shell, cfg(['hero', 'hero']), read).split('>H<').length - 1, 2);
+});
+test('empty sections list builds', () => {
+  assert.match(stitchSections(shell, cfg([]), read), /<body>\s*<\/body>/);
+});
+test('missing section throws with its path', () => {
+  assert.throws(() => stitchSections(shell, cfg(['nope']), read), /src\/sections\/nope\.html/);
+});
+test('missing marker throws', () => {
+  assert.throws(() => stitchSections('<html><body></body></html>', cfg([]), read), /<!-- sections -->/);
+});
