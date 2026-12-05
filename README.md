@@ -43,6 +43,17 @@ npm run dev
 
 This gives you a small Vite project that runs the example landing page. Edit `site.config.ts`, `src/sections/` and `src/components/` to make it yours.
 
+## Requirements
+
+- **Node 20 or newer** to run `create-knit-and-stitches` and to build a site. Working on this repo itself needs Node 22.18 or newer and Yarn (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+- **Vite 6 or newer** for the sections plugin (`knit-and-stitches/vite`). The runtime does not need Vite.
+- **Alpine 3 or newer**, which you hand to the library with `use()`. The library does not bundle it (see [The library](#the-library)).
+- **htmx 2 or newer**, only if you call `stitch()`.
+- **`@alpinejs/persist` 3 or newer**, only if a thread uses `block()`.
+- **A current browser.** The runtime uses `structuredClone` and ES2022 syntax, so it needs a browser from roughly 2022 on (Chrome 98, Firefox 94, Safari 15.4). I did not test older ones.
+
+The scaffold from `npm create knit-and-stitches` installs all of the above for you.
+
 ## How to use
 
 1. Copy this repo for the new microsite and run `yarn install`.
