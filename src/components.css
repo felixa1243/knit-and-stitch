@@ -77,4 +77,30 @@
     .modal-body {
         @apply px-6 pt-2 pb-6 sm:px-10;
     }
+
+    /* Spinner (see src/components/spinner.html) */
+    .spinner {
+        @apply inline-block size-6 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:[animation-duration:1.5s];
+    }
+
+    /* Countdown (see src/components/countdown.html) */
+    .countdown-units {
+        @apply flex justify-center gap-2 sm:gap-4;
+    }
+
+    .countdown-unit {
+        @apply flex min-w-16 flex-col items-center rounded-xl bg-white px-2 py-3 shadow-md sm:min-w-24 sm:px-4 sm:py-4;
+    }
+
+    .countdown-value {
+        @apply text-2xl font-bold tabular-nums sm:text-5xl;
+    }
+
+    .countdown-label {
+        @apply mt-1 text-xs tracking-wide text-gray-500 uppercase sm:text-sm;
+    }
+
+    .countdown-done {
+        @apply text-center text-2xl font-bold;
+    }
 }

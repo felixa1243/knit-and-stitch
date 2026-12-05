@@ -102,6 +102,8 @@ Small reusable pieces are HTML files in `src/components/`. Use one in a section 
 | `x-modal-header` | `id`, `title` |
 | `x-modal-body` | slot = content |
 | `x-posts` | `limit`, `class`; latest posts from JSONPlaceholder via htmx, click one to open the `post` modal |
+| `x-spinner` | `label` (read by screen readers), `class` (size it, e.g. `size-10`) |
+| `x-countdown` | `to` (date, e.g. `2077-12-31T00:00:00`; add `Z` or `+07:00` to fix the time zone), `label`, `class`; slot = message once the date has passed |
 
 To add one, create `src/components/<name>.html` and use `<x-name>`. Put `{{attrs}}` on the element that should receive extra attributes.
 

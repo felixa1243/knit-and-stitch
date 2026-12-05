@@ -1,0 +1,11 @@
+<!-- <x-countdown to="2077-12-31T00:00:00" label="Time left until launch">Shown once the date has passed</x-countdown>
+     Counts down in the visitor's local time; add an offset (2077-12-31T00:00:00Z or +07:00) to fix the time zone. State in countdown.js. -->
+<div x-data="countdown" data-to="{{to}}" class="countdown {{class}}" role="timer" aria-label="{{label}}" {{attrs}}>
+  <div class="countdown-units" x-show="!done">
+    <div class="countdown-unit"><span class="countdown-value" x-text="left.days"></span><span class="countdown-label">Days</span></div>
+    <div class="countdown-unit"><span class="countdown-value" x-text="pad(left.hours)"></span><span class="countdown-label">Hours</span></div>
+    <div class="countdown-unit"><span class="countdown-value" x-text="pad(left.minutes)"></span><span class="countdown-label">Minutes</span></div>
+    <div class="countdown-unit"><span class="countdown-value" x-text="pad(left.seconds)"></span><span class="countdown-label">Seconds</span></div>
+  </div>
+  <p class="countdown-done" x-show="done" x-cloak>{{slot}}</p>
+</div>

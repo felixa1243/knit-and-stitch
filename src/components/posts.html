@@ -3,7 +3,7 @@
 <div x-data="posts" data-limit="{{limit}}" class="card w-full max-w-2xl {{class}}" {{attrs}}>
   <div class="flex items-center justify-between gap-4 mb-4">
     <p class="text-muted" aria-live="polite">
-      <span x-show="status === 'loading'">Loading posts…</span>
+      <span x-show="status === 'loading'" class="inline-flex items-center gap-2"><x-spinner class="size-4" aria-hidden="true" />Loading posts…</span>
       <span x-show="status === 'success'" x-text="`${data?.length ?? 0} posts`"></span>
       <span x-show="status === 'error'" class="text-red-600" x-text="error"></span>
     </p>
