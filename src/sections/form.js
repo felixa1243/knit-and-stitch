@@ -5,6 +5,12 @@ export function init(root, Alpine) {
     const fileInput = root.querySelector('input[type="file"]');
     const preview = dropArea.querySelector(".image-preview");
 
+    const resetPreview = () => {
+        preview.querySelector("figure")?.remove();
+        root.querySelector("#upload-preview").style.display = "";
+        dropArea.querySelector("span").style.display = "";
+    };
+
     const showPreview = (file) => {
         if (file.type.split("/")[0] !== "image") {
             alert("Receipt must be image");
@@ -44,6 +50,8 @@ export function init(root, Alpine) {
 
     fileInput.addEventListener("change", () => {
         const file = fileInput.files[0];
-        if (file && !showPreview(file)) fileInput.value = "";
+        if (file && showPreview(file)) return;
+        fileInput.value = "";
+        resetPreview();
     });
 }

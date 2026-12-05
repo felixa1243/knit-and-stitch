@@ -11,7 +11,9 @@ const modules = import.meta.glob('./sections/*.js');
 (async () => {
     for (const root of document.querySelectorAll('[data-section]')) {
         const load = modules[`./sections/${root.dataset.section}.js`];
-        if (load) (await load()).init(root, Alpine);
+        if (!load) continue;
+        // one broken section must not stop Alpine for the rest of the page
+        try { (await load()).init(root, Alpine); } catch (err) { console.error(`Section "${root.dataset.section}" failed:`, err); }
     }
     Alpine.start();
 })();
