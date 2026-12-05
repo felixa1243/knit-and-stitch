@@ -1,0 +1,33 @@
+<!--
+  <x-countdown to="2077-12-31T00:00:00" label="Time left until launch">The day is here.</x-countdown>
+
+  Days, hours, minutes and seconds left until a date, updated every second. When the date
+  passes, the numbers are replaced by the slot text.
+
+  Attributes
+    to      required. The date and time, as YYYY-MM-DDTHH:MM:SS.
+            Without an offset it is the visitor's local time (midnight wherever they are).
+            Add one to count down to the same moment everywhere: 2077-12-31T00:00:00Z (UTC)
+            or 2077-12-31T00:00:00+07:00. A value that is not a date fails with an error in the console.
+    label   what screen readers call the timer, e.g. "Time left until launch".
+    class   extra classes on the outer <div>.
+    slot    shown instead of the numbers once the date has passed.
+
+  State (knit "countdown", countdown.ts)
+    own      target (the date in ms), left ({ days, hours, minutes, seconds }), done.
+    reads/writes no threads.
+
+  role="timer" is not announced on every tick (it would read out every second), so
+  screen readers read the numbers only when the visitor moves to them.
+-->
+<div x-data="countdown" data-to="{{to}}" class="countdown {{class}}" role="timer" aria-label="{{label}}" {{attrs}}>
+  <div class="countdown-units" x-show="!done">
+    <!-- days is not padded (18653, 7); the rest always show two digits (09) so the boxes do not change width -->
+    <div class="countdown-unit"><span class="countdown-value" x-text="left.days"></span><span class="countdown-label">Days</span></div>
+    <div class="countdown-unit"><span class="countdown-value" x-text="pad(left.hours)"></span><span class="countdown-label">Hours</span></div>
+    <div class="countdown-unit"><span class="countdown-value" x-text="pad(left.minutes)"></span><span class="countdown-label">Minutes</span></div>
+    <div class="countdown-unit"><span class="countdown-value" x-text="pad(left.seconds)"></span><span class="countdown-label">Seconds</span></div>
+  </div>
+  <!-- x-cloak: without it the "passed" message would flash before Alpine starts -->
+  <p class="countdown-done" x-show="done" x-cloak>{{slot}}</p>
+</div>

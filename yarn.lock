@@ -457,10 +457,43 @@
   dependencies:
     tslib "^2.4.0"
 
+"@types/alpinejs@*", "@types/alpinejs@^3.17.0":
+  version "3.17.0"
+  resolved "https://registry.yarnpkg.com/@types/alpinejs/-/alpinejs-3.17.0.tgz#2d9edfcfab9dacb2c341d02bd586b8750dd5294c"
+  integrity sha512-sVgCM7bI/tUiHZVpDTsx/UBhcck3WSed21CeraITFDL16nGJI/wCVEGCYu7QWtI9+/D2Ripx9wGXoSzQSDog6A==
+
+"@types/alpinejs__focus@^3.13.4":
+  version "3.13.4"
+  resolved "https://registry.yarnpkg.com/@types/alpinejs__focus/-/alpinejs__focus-3.13.4.tgz#8e583035d35db1294ccce7694524db944ccafc39"
+  integrity sha512-g7pQNxST7palODhfg6DJoKWS59pD8EK1wNjkJydBP2u8LntlO8oD4f2uj6Ywh2CL/olM/bPSyYxwr+WQQPlphg==
+  dependencies:
+    "@types/alpinejs" "*"
+
+"@types/alpinejs__persist@^3.17.0":
+  version "3.17.0"
+  resolved "https://registry.yarnpkg.com/@types/alpinejs__persist/-/alpinejs__persist-3.17.0.tgz#cf940dc962cb7263c2a4245c7d81845354fb22ca"
+  integrity sha512-8fyCAXRdNEA32fZJ2cPQAtHMr5Sj36tJi7DKHyUHOk8Mk4LbW3wqygJtmg2ln4/LCKevI6AFyLQ2+QI7rGiRNg==
+  dependencies:
+    "@types/alpinejs" "*"
+
 "@types/estree@^1.0.11":
   version "1.0.11"
   resolved "https://registry.yarnpkg.com/@types/estree/-/estree-1.0.11.tgz#34689679c1d4868100519b746d3f9d21d4a6954b"
   integrity sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==
+
+"@types/node@^24":
+  version "24.19.4"
+  resolved "https://registry.yarnpkg.com/@types/node/-/node-24.19.4.tgz#0e3f4b1d395738577d4d0e08f9403b00eae8f3d4"
+  integrity sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==
+  dependencies:
+    undici-types ">=7.24.0 <7.24.7"
+
+"@types/postcss-prefix-selector@^2.2.1":
+  version "2.2.1"
+  resolved "https://registry.yarnpkg.com/@types/postcss-prefix-selector/-/postcss-prefix-selector-2.2.1.tgz#2c1d9ea443d1fe5a49d14f4551b8e0a3e75c30fc"
+  integrity sha512-h13ohrBY3EJ7Jpf6NarO+kmYZ0q5FrmrlMYxZSxpmLxaXHcn+CyCmxKf7AJdMeL60+e6OTNmGoh8HRUknl5lAA==
+  dependencies:
+    postcss-prefix-selector "*"
 
 "@vue/reactivity@~3.5.40":
   version "3.5.47"
@@ -666,7 +699,7 @@ picomatch@^4.0.2, picomatch@^4.0.4:
   resolved "https://registry.yarnpkg.com/picomatch/-/picomatch-4.0.7.tgz#6313360034ccb36b3dc61ecbdff78121f90fe21f"
   integrity sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==
 
-postcss-prefix-selector@^2.2.1:
+postcss-prefix-selector@*, postcss-prefix-selector@^2.2.1:
   version "2.2.1"
   resolved "https://registry.yarnpkg.com/postcss-prefix-selector/-/postcss-prefix-selector-2.2.1.tgz#bfad268a15b2a7acff398fbc6aabde92f9b7f5ec"
   integrity sha512-oMvY0GLVjg6b/N09B4h/xWYczc+LsX1O+laIpXDBbP6tZll+Cj5kXxdI0IZ23NOQ+XIko8VDsCFj+bhgYsmP8g==
@@ -747,6 +780,16 @@ tslib@^2.4.0, tslib@^2.8.1:
   version "2.9.1"
   resolved "https://registry.yarnpkg.com/tslib/-/tslib-2.9.1.tgz#8986213ba2f17f38ba39a7c43d0e565a9134ff5f"
   integrity sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==
+
+typescript@^5.9:
+  version "5.9.3"
+  resolved "https://registry.yarnpkg.com/typescript/-/typescript-5.9.3.tgz#5b4f59e15310ab17a216f5d6cf53ee476ede670f"
+  integrity sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==
+
+"undici-types@>=7.24.0 <7.24.7":
+  version "7.24.6"
+  resolved "https://registry.yarnpkg.com/undici-types/-/undici-types-7.24.6.tgz#61275b485d7fd4e9d269c7cf04ec2873c9cc0f91"
+  integrity sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==
 
 vite@^6.4.6:
   version "6.4.6"

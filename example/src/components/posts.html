@@ -1,0 +1,42 @@
+<!--
+  <x-posts limit="5" />
+
+  The latest posts from the JSONPlaceholder test API, as a list. It is the reference example
+  for loading data: htmx makes the request and Alpine renders the JSON (posts.ts, stitch()).
+  Clicking a post shows it in the "post" modal (the content section has that <x-modal>).
+
+  Attributes
+    limit   how many posts to load first (default 5). "Load 5 more" adds five each time.
+    class   extra classes on the card.
+    any other attribute lands on the card through {{attrs}}.
+
+  State (knit "posts", posts.ts)
+    own      limit; status (idle | loading | success | error), data (the posts) and error
+             (a readable message), all three from stitch().
+    writes   selectedPost and modal, when a post is clicked.
+
+  The request host (jsonplaceholder.typicode.com) is allowed with allowHosts() in main.ts;
+  any other host is blocked and shows up here as status "error" naming the host to allow.
+-->
+<div x-data="posts" data-limit="{{limit}}" class="card w-full max-w-2xl {{class}}" {{attrs}}>
+  <div class="flex items-center justify-between gap-4 mb-4">
+    <!-- one status line for all three states; aria-live reads each change out -->
+    <p class="text-muted" aria-live="polite">
+      <span x-show="status === 'loading'" class="inline-flex items-center gap-2"><x-spinner class="size-4" aria-hidden="true" />Loading posts…</span>
+      <span x-show="status === 'success'" x-text="`${data?.length ?? 0} posts`"></span>
+      <span x-show="status === 'error'" class="text-red-600" x-text="error"></span>
+    </p>
+    <!-- pull() is stitch()'s "load again"; disabled while a request is running so clicks do not pile up -->
+    <x-button type="button" class="btn-primary px-4 py-2 text-sm" x-on:click="pull()" x-bind:disabled="status === 'loading'">Reload</x-button>
+  </div>
+  <!-- the old list stays (faded) while reloading, instead of the card jumping to empty and back -->
+  <ul class="divide-y divide-gray-200" x-show="data?.length" x-bind:class="status === 'loading' && 'opacity-50'">
+    <template x-for="post in data" :key="post.id">
+      <li>
+        <button type="button" class="w-full text-left py-3 cursor-pointer hover:text-blue-600 first-letter:uppercase"
+          x-on:click="select(post)" x-text="post.title"></button>
+      </li>
+    </template>
+  </ul>
+  <x-button type="button" class="btn-link mt-4 text-sm" x-show="status === 'success'" x-on:click="more()">Load 5 more</x-button>
+</div>
