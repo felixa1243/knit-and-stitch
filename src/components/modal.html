@@ -1,0 +1,12 @@
+<!-- <x-modal name="details" labelledby="detailsTitle"><x-modal-header id="detailsTitle" title="..." /><x-modal-body>...</x-modal-body></x-modal>
+     Open it from anywhere with openModal('details'); state lives in root.activeModal (modal.js). -->
+<div x-data="modal('{{name}}')" x-cloak x-show="open" x-transition.opacity.duration.200ms x-trap.inert.noscroll="open"
+  x-on:keydown.esc.window="close()" x-on:click.self="close()" class="modal" role="dialog"
+  aria-modal="true" aria-labelledby="{{labelledby}}">
+  <div x-show="open"
+    x-transition:enter="transition ease-out duration-200 delay-100 motion-reduce:transition-opacity"
+    x-transition:enter-start="opacity-0 scale-50" x-transition:enter-end="opacity-100 scale-100"
+    class="modal-dialog no-scrollbar">
+    {{slot}}
+  </div>
+</div>

@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant U as User
+  participant A as Alpine (posts)
+  participant H as htmx
+  participant API as jsonplaceholder
+  A->>H: init(): htmx.process(el), trigger "posts:load"
+  H->>A: htmx:configRequest (add _limit from state)
+  H->>A: htmx:beforeRequest → status = loading
+  H->>API: GET /posts?_limit=5
+  API-->>H: JSON
+  H->>A: htmx:afterRequest → posts = JSON, status = success
+  A->>U: x-for renders the list
+  U->>A: click "Load 5 more"
+  A->>H: more(): limit += 5, trigger "posts:load"
+  Note over A,H: destroy() sends htmx:abort if the element is removed mid-request
