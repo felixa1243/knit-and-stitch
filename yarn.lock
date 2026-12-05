@@ -10,6 +10,11 @@
     focus-trap "^8.0.0"
     tabbable "^6.4.0"
 
+"@alpinejs/persist@^3":
+  version "3.17.6"
+  resolved "https://registry.yarnpkg.com/@alpinejs/persist/-/persist-3.17.6.tgz#3b1c3456ed4d1e2d5c5762efcfafe569ffeb1603"
+  integrity sha512-tyzmriPNHcDjNA0QtW4tEbhbdj3LA356vhvfhLS+VK55OXFJhrsJdh2+ijyG+aeDGx+xWroUqiXFj1OACr3NQQ==
+
 "@emnapi/core@^1.11.3":
   version "1.11.3"
   resolved "https://registry.yarnpkg.com/@emnapi/core/-/core-1.11.3.tgz#5e95348a42cd1e06f0b9aa380cd74091daa4d520"
