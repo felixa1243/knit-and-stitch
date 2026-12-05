@@ -1,25 +1,17 @@
 @import "tailwindcss";
+@import "./components.css";
 
 [x-cloak] {
     display: none !important;
 }
 
-@layer base {
-    .modal {
-        @apply fixed inset-0 z-[100] flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8
-    }
+/* Reusable hover/press transitions; work with Tailwind variants (e.g. lg:hover-lift) */
+@utility hover-lift {
+    @apply transition duration-200 ease-out hover:-translate-y-1 hover:shadow-2xl motion-reduce:hover:translate-y-0;
+}
 
-    .modal-backdrop {
-        @apply flex max-w-[600px] flex-col overflow-auto rounded-xl border border-gray-300 bg-white max-h-[80vh]
-    }
-
-    .modal-header {
-        @apply flex items-center justify-center p-4 text-4xl relative
-    }
-
-    .modal-body {
-        @apply px-10 py-3
-    }
+@utility press {
+    @apply transition duration-150 ease-out hover:brightness-110 active:scale-95 motion-reduce:active:scale-100;
 }
 
 .center-container {
@@ -38,7 +30,7 @@
     /* Firefox */
 }
 
-.image-preview figure {
+.dropzone-preview {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;

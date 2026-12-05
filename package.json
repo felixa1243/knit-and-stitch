@@ -1,7 +1,9 @@
 {
-  "name": "microsite-boilerplate-vite",
+  "name": "knit-and-stitches",
   "private": true,
   "version": "0.0.0",
+  "description": "Stitch landing pages together from plain HTML sections and components.",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,6 +21,7 @@
     "@alpinejs/focus": "^3.17.6",
     "alpinejs": "^3.17.6",
     "gsap": "^3.15.1",
+    "htmx.org": "^2",
     "iconify-icon": "^2.3.0"
   }
 }

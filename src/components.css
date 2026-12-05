@@ -1,0 +1,80 @@
+/* Atom components: small reusable pieces. Utilities in the markup still override them (e.g. class="btn btn-primary w-auto"). */
+@layer components {
+    /* Surfaces */
+    .card {
+        @apply rounded-[24px] bg-white p-6 shadow-xl sm:p-10;
+    }
+
+    /* Text */
+    .heading {
+        @apply text-3xl font-bold sm:text-4xl;
+    }
+
+    .subheading {
+        @apply text-2xl font-bold;
+    }
+
+    .text-muted {
+        @apply text-sm text-gray-500;
+    }
+
+    /* Form controls */
+    .label {
+        @apply block text-gray-600;
+    }
+
+    .input {
+        @apply w-full rounded-md border border-gray-400 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-600;
+    }
+
+    .checkbox-field {
+        @apply flex items-start gap-2 text-sm text-gray-600;
+        & input[type="checkbox"] {
+            @apply mt-1;
+        }
+    }
+
+    /* Upload area (see src/components/dropzone.html) */
+    .dropzone {
+        @apply flex min-h-[200px] cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-slate-300 bg-blue-50 text-blue-600 sm:min-h-[240px];
+    }
+
+    /* Buttons */
+    .btn {
+        @apply press inline-flex cursor-pointer items-center justify-center rounded-md px-8 py-3 font-semibold;
+    }
+
+    .btn-primary {
+        @apply bg-blue-600 text-white;
+    }
+
+    /* text-style button; also resets .btn when both are set (x-button class="btn-link") */
+    .btn-link {
+        @apply inline cursor-pointer rounded-none p-0 font-normal underline hover:brightness-100 active:scale-100;
+    }
+
+    /* Modal: .modal > .modal-dialog > .modal-header (.modal-title + .modal-close) + .modal-body */
+    .modal {
+        @apply fixed inset-0 z-[100] flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8;
+    }
+
+    .modal-dialog {
+        @apply flex max-h-[80vh] max-w-[600px] flex-col overflow-auto rounded-xl border border-gray-300 bg-white;
+    }
+
+    .modal-header {
+        @apply relative flex items-center justify-center px-12 py-4;
+    }
+
+    .modal-title {
+        @apply text-center text-2xl font-semibold tracking-wide text-black sm:text-3xl;
+    }
+
+    .modal-close {
+        @apply absolute right-5 cursor-pointer;
+    }
+
+    .modal-body {
+        @apply px-6 pt-2 pb-6 sm:px-10;
+    }
+}

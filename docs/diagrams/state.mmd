@@ -1,0 +1,9 @@
+flowchart TB
+  root["root (body)<br/>dateRange, activeModal, selectedPost<br/>openModal(), closeModal()"]
+  root --> form["form<br/>showGuide, showFormTitle"]
+  root --> posts["posts<br/>status, posts, error, limit"]
+  root --> agreement["modal('agreement')<br/>open = activeModal == 'agreement'"]
+  root --> post["modal('post')<br/>open = activeModal == 'post'"]
+  form --> dz["dropzone<br/>preview"]
+  posts -. "select(post): sets selectedPost, opens post modal" .-> root
+  form -. "Agreement link: openModal('agreement')" .-> root

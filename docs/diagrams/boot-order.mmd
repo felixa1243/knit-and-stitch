@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant M as main.js
+  participant H as htmx
+  participant A as Alpine
+  participant S as section scripts
+  M->>H: config: host allowlist, header shim
+  M->>A: Alpine.directive('htmx')
+  M->>A: Alpine.data('root') + every src/components/*.js
+  M->>S: for each [data-section] with a script: init(root, Alpine)
+  Note over S: e.g. form.js registers Alpine.data('form')
+  M->>A: Alpine.start()
+  Note over A: components run init(): posts fires its htmx request
+  M->>M: animate(): GSAP ScrollTrigger on [data-anim]
