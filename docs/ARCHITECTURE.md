@@ -21,12 +21,15 @@ The project has a **build half** (Vite, run on your machine) and a **runtime hal
 
 `vite/sections-plugin.js` runs on `index.html` (`transformIndexHtml`), in dev and in build.
 
-1. **Stitch sections.** The `<!-- sections -->` marker is replaced with `src/sections/<name>.html` for each name in `site.config.js` `stitches`, in order. Names are checked (`[\w-]+`), so they cannot point outside the folder.
+1. **Stitch sections.** The `<!-- sections -->` marker is replaced with `src/sections/<name>.html` for each name in `site.config.js` `stitches`, in order. Names are checked (`[\w-]+`), so they cannot point outside the folder. `{{uid}}` in a section becomes `<name>-1`, `<name>-2`, … per copy, so a section listed twice keeps its ids and modal names apart.
 2. **Expand components.** Inside each section, every `<x-name …>` tag is replaced with `src/components/<name>.html`:
    - each attribute fills the matching `{{attr}}` in the component file (double, single or no quotes),
    - the children fill `{{slot}}`,
    - `{{attrs}}` receives every attribute the file does not name itself, so `@click`, `x-on:*`, `data-*` and `aria-*` pass through,
-   - an attribute left out becomes empty, and a bare one (`required`) gives its own name.
+   - an attribute left out becomes empty, and a bare one (`required`) gives its own name,
+   - an `id` left out becomes unique on the page (`x-<name>-1`, `x-<name>-2`, …) when the file uses `{{id}}`.
+
+   Closing tags are matched by depth, so a component can contain another of the same name.
 
    Expansion repeats until no `<x-` is left, so components can nest and can use other components. Each component's own comments are dropped first (they are usage notes), and the output keeps the indentation of the tag it replaced so `dist/index.html` stays readable.
 3. **Site metadata.** `title`, `description`, `favicon` and the theme class on `<html>` come from `site.config.js`.
@@ -120,9 +123,8 @@ Design choices:
 ## Known limits
 
 - Section and component names: letters, digits, `-` and `_`.
-- The `form` section cannot be listed twice (it uses fixed element ids).
-- Each `x-dropzone` needs a unique `id` (its label finds its input by id).
-- A component cannot contain another instance of itself between its own tags (`<x-card><x-card>…</x-card></x-card>`): the first closing tag ends the outer one and the build fails with "not closed". Different components nest freely.
+- A section listed twice repeats any fixed id written in it: use `{{uid}}` for ids and names that must differ per copy.
+- Generated ids (`x-input-1`) depend on the order of tags on the page; pass `id` when other code needs a stable one.
 - Build-time components cannot change shape after load; use Alpine for that.
 
 ## Editing the diagrams

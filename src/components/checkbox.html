@@ -1,4 +1,5 @@
-<!-- <x-checkbox name="consent" id="consent" required>Label text, may contain links or buttons</x-checkbox> -->
+<!-- <x-checkbox name="consent" required>Label text, may contain links or buttons</x-checkbox>
+     id is optional: left out, the label still finds its checkbox through a unique id. -->
 <div class="checkbox-field">
   <input type="checkbox" name="{{name}}" id="{{id}}" {{required}} {{attrs}}>
   <label for="{{id}}">{{slot}}</label>
