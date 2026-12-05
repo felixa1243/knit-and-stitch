@@ -19,8 +19,8 @@ Knit and Stitches is a microsite boilerplate. You knit small **components** (inp
 - **One page, many variants.** Sections live in their own files and are switched on, off and reordered from `site.config.js`. A new microsite is a copy of the repo plus a config edit, not a rewrite.
 - **HTML components without a framework.** `<x-input>`, `<x-button>`, `<x-modal>` and friends are plain HTML files expanded at build time, so `dist/` holds ordinary markup.
 - **Only what is enabled ships.** Disabled sections are absent from the built HTML, and their JavaScript is never loaded. Stitching and component expansion are one small local Vite plugin with tests, no extra dependency.
-- **State in one model.** Every piece of Alpine state is a named `Alpine.data`; shared values live in one `root` and reach every component through Alpine's scope.
-- **htmx wired to Alpine.** htmx makes requests, Alpine holds and renders the result, with loading, error and teardown handled. Requests are limited to an allowlist of hosts.
+- **A small vocabulary instead of plumbing.** `threadball`, `thread`, `tighten`, `loosen`, `knit` and `stitch` cover shared state, component state and data loading (Alpine and htmx underneath).
+- **Data loading in one spread.** `stitch()` fetches JSON through htmx with loading, error and teardown handled. Requests are limited to an allowlist of hosts.
 - **Animations by attribute.** `data-anim` scroll-in presets (GSAP) and `hover-lift` / `press` transitions, skipped for visitors who prefer reduced motion.
 - **Fail loudly, not silently.** A misspelled section or component, an unclosed tag or a missing marker stops the build with a message naming the problem. One broken section script does not take down the rest of the page.
 - **Safer defaults.** The title and description are escaped, section names cannot reach outside `src/sections/`, and uploaded filenames are never inserted as HTML.
@@ -47,11 +47,11 @@ export default {
   description: 'A landing page built with Knit and Stitches', // <meta name="description">
   favicon: '/favicon.svg', // file in public/
   theme: 'theme-b', // class on <html> and the CSS prefix
-  sections: ['hero', 'content', 'form', 'footer'], // order = page order
+  stitches: ['hero', 'content', 'form', 'footer'], // sections on the page, in order
 }
 ```
 
-`title`, `theme` and `sections` are required. `description` and `favicon` are optional: leave a key out and the matching tag in `index.html` is left as it is (an empty description, `/favicon.svg`).
+`title`, `theme` and `stitches` are required. `description` and `favicon` are optional: leave a key out and the matching tag in `index.html` is left as it is (an empty description, `/favicon.svg`).
 
 Each name maps to `src/sections/<name>.html`. An unknown name fails the build and names the missing file. Names may use letters, digits, `-` and `_`. Restart `yarn dev` after editing the config (it restarts itself).
 
@@ -90,7 +90,7 @@ Small reusable pieces are HTML files in `src/components/`. Use one in a section 
 - What goes between the tags fills `{{slot}}`. Components can be nested.
 - End a tag with `/>` or a matching `</x-name>`. An unknown or unclosed component fails the build and names the problem.
 - Comments in a component file are usage notes and are dropped from the output. Each file starts with one showing its attributes.
-- A component with its own state puts `x-data="<name>"` on its root and ships `src/components/<name>.js` registering `Alpine.data('<name>', ...)` (see [State](#state)).
+- A component with its own state puts `x-data="<name>"` on its root and ships `src/components/<name>.js` calling `knit('<name>', ...)` (see [the knitting vocabulary](#the-knitting-vocabulary)).
 
 | Component | Attributes |
 |-----------|------------|
@@ -98,7 +98,7 @@ Small reusable pieces are HTML files in `src/components/`. Use one in a section 
 | `x-checkbox` | `name`, `id`, `required`; slot = label text |
 | `x-dropzone` | `label`, `name`, `id`, `accept`, `required` (any number per page, each with its own `id`; state in `dropzone.js`) |
 | `x-button` | `type`, `class` (`btn-primary` or `btn-link`); slot = text |
-| `x-modal` | `name` (open it with `openModal('<name>')`), `labelledby`; slot = header and body |
+| `x-modal` | `name` (open it with `tighten('modal', '<name>')`, close with `loosen('modal')`), `labelledby`; slot = header and body |
 | `x-modal-header` | `id`, `title` |
 | `x-modal-body` | slot = content |
 | `x-posts` | `limit`, `class`; latest posts from JSONPlaceholder via htmx, click one to open the `post` modal |
@@ -109,41 +109,79 @@ To add one, create `src/components/<name>.html` and use `<x-name>`. Put `{{attrs
 
 The styles behind them are classes in `src/components.css` (`card`, `heading`, `subheading`, `text-muted`, `label`, `input`, `checkbox-field`, `dropzone`, `btn`, `btn-primary`, `btn-link`, `modal-*`). Change a style there and every use updates. Tailwind classes in the markup still override them.
 
-## State
+## The knitting vocabulary
 
-All Alpine state is registered with `Alpine.data`; markup only names it (`x-data="posts"`), it never holds data inline.
+State and data loading use a few words from `src/knit.js`, so a microsite never touches Alpine's or htmx's plumbing directly.
 
-- **`root`** (`src/root.js`, on `<body x-data="root">`) holds shared state: a date range (`dateRangeLabel`), which modal is open (`activeModal`, `openModal(name)`, `closeModal()`) and the selected post (`selectedPost`).
-- **Component and section state** has its own name: `modal`, `dropzone`, `posts` in `src/components/<name>.js`, `form` in `src/sections/form.js`.
-- **Passing state between components goes through root.** Every component sits inside `<body x-data="root">`, so Alpine's scope lets it read and set root's values directly. When one component sets a root value, every component reading it updates. Example: `x-posts` sets `selectedPost` and calls `openModal('post')`; the `post` modal reads both.
+| Word | What it does |
+|------|--------------|
+| `threadball({ ... })` | Declares the shared state for the whole page, in `src/threadball.js`. Each key is a **thread**. |
+| `thread('name')` | Reads a thread. In markup you can also just write its name. |
+| `tighten('name', value)` | Sets a thread. Every component that reads it updates. |
+| `loosen('name')` | Puts a thread back to its starting value. |
+| `knit('name', () => ({ ... }))` | Gives a component its own state, used in markup as `x-data="name"`. |
+| `stitch({ get, params })` | Spread into a knit to load JSON: adds `status`, `data`, `error` and `pull()`. |
+| `stitches: [...]` | In `site.config.js`: the sections on the page, in order. |
 
-A component script looks like this, and is registered automatically:
+**Shared state** lives in one place:
+
+```js
+// src/threadball.js
+threadball({
+  modal: null,        // which <x-modal> is open
+  selectedPost: null,
+});
+```
+
+```html
+<button @click="tighten('modal', 'details')">Open details</button>
+<p x-text="selectedPost?.title"></p>
+```
+
+**A component** gets its own state with `knit`, and talks to others only through threads:
 
 ```js
 // src/components/counter.js  ->  <div x-data="counter">
-export default (Alpine) => Alpine.data('counter', () => ({
+import { knit, tighten } from '../knit.js';
+
+knit('counter', () => ({
   count: 0,
   add() { this.count++; },
-  showDetails() { this.openModal('details'); }, // root's methods and values are reachable through this
+  showDetails() { tighten('modal', 'details'); },
 }));
 ```
 
-## htmx
+Every file in `src/components/*.js` is loaded automatically. Never write `x-data="{ … }"` in markup; make a `knit` instead.
 
-htmx makes requests; Alpine holds and renders state. `x-posts` (`src/components/posts.{html,js}`) is the example:
+**Loading data** is one spread. `stitch` makes the request through htmx, tracks loading, success and errors, and cancels the request if the component is removed:
 
-- **Alpine starts htmx.** The element has `hx-get` and a custom `hx-trigger="posts:load"`; the Alpine component fires it from `init()`, `reload()` and `more()`, so requests follow component state, not page load order.
-- **Alpine state goes into the request.** `htmx:configRequest` adds `limit` as `_limit`.
-- **htmx lifecycle updates Alpine.** `htmx:beforeRequest` sets `status = 'loading'`, `htmx:afterRequest` parses the JSON into `posts` or sets `error`, `htmx:timeout` sets `error`. `hx-swap="none"` because the API returns JSON, not HTML. `destroy()` aborts a request still in flight.
-- **Swapped HTML and Alpine-rendered markup.** HTML that htmx swaps in is initialised by Alpine automatically. Markup that Alpine renders itself (`x-for`, `x-if`) containing `hx-*` attributes needs `x-htmx` on that element, so htmx processes it.
+```js
+// src/components/posts.js
+knit('posts', () => ({
+  ...stitch({
+    get: 'https://jsonplaceholder.typicode.com/posts',
+    params() { return { _limit: this.limit }; },
+  }),
+  limit: 5,
+  more() { this.limit += 5; this.pull(); },
+}));
+```
 
-htmx may only call the hosts listed in `htmxHosts` in `src/main.js` (this site and `jsonplaceholder.typicode.com`). Add your API's host there.
+```html
+<p x-show="status === 'loading'">Loading…</p>
+<p x-show="status === 'error'" x-text="error"></p>
+<template x-for="post in data" :key="post.id">…</template>
+```
+
+It loads on start. If the knit has its own `init()`, call `this.pull()` there. Requests may only go to the hosts in `htmxHosts` in `src/main.js`; anything else ends in `status = 'error'` with a message naming the host to add.
+
+Mistakes fail loudly: `tighten('nope', 1)` throws `Unknown settable thread "nope"`, and a missing `stitches` list stops the build.
 
 ## Add a section
 
 1. Create `src/sections/<name>.html`. The root element needs `data-section="<name>"`.
-2. Optional behaviour: create `src/sections/<name>.js` exporting `init(root, Alpine)`. It runs once per matching element on the page, before Alpine starts, and should only look inside `root`. It is never loaded if the section isn't enabled.
-3. Add `<name>` to `sections` in `site.config.js`.
+2. Optional state: create `src/sections/<name>.js` and call `knit('<name>', ...)` in it (use `x-data="<name>"` in the HTML). It is only loaded when the section is on the page. For DOM work outside Alpine, it may also export `init(root, Alpine)`, which runs once per matching element before Alpine starts.
+3. Add `<name>` to `stitches` in `site.config.js`.
 
 Listing the `form` section twice is not supported (fixed element IDs).
 

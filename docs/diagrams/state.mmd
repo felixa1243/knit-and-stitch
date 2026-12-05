@@ -1,9 +1,10 @@
 flowchart TB
-  root["root (body)<br/>dateRange, activeModal, selectedPost<br/>openModal(), closeModal()"]
-  root --> form["form<br/>showGuide, showFormTitle"]
-  root --> posts["posts<br/>status, posts, error, limit"]
-  root --> agreement["modal('agreement')<br/>open = activeModal == 'agreement'"]
-  root --> post["modal('post')<br/>open = activeModal == 'post'"]
-  form --> dz["dropzone<br/>preview"]
-  posts -. "select(post): sets selectedPost, opens post modal" .-> root
-  form -. "Agreement link: openModal('agreement')" .-> root
+  ball["threadball (body)<br/>threads: dateRange, modal, selectedPost"]
+  ball --> form["knit form<br/>showGuide, showFormTitle"]
+  ball --> posts["knit posts<br/>stitch: status, data, error + limit"]
+  ball --> agreement["knit modal('agreement')<br/>open = thread('modal') == 'agreement'"]
+  ball --> post["knit modal('post')<br/>open = thread('modal') == 'post'"]
+  form --> dz["knit dropzone<br/>preview"]
+  posts -. "select(post): tighten selectedPost and modal" .-> ball
+  form -. "Agreement link: tighten('modal', 'agreement')" .-> ball
+  agreement -. "close: loosen('modal')" .-> ball

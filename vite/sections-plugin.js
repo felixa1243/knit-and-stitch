@@ -45,7 +45,8 @@ export function expandComponents(html, readComponent) {
 
 export function stitchSections(html, config, readSection, readComponent = () => null) {
   if (!html.includes(MARKER)) throw new Error(`index.html is missing the ${MARKER} marker`);
-  const body = config.sections.map((name) => {
+  if (!Array.isArray(config.stitches)) throw new Error('site.config.js needs stitches: [...], the sections to put on the page, in order');
+  const body = config.stitches.map((name) => {
     if (!/^[\w-]+$/.test(name)) throw new Error(`Invalid section name "${name}" (use letters, digits, - and _)`);
     const src = readSection(name);
     if (src === null) throw new Error(`Section "${name}" not found: src/sections/${name}.html`);

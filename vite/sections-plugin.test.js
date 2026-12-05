@@ -5,7 +5,7 @@ import { stitchSections } from './sections-plugin.js';
 const shell = '<html lang="en" class="old"><head><title>Vite App</title></head><body><!-- sections --></body></html>';
 const files = { hero: '<section data-section="hero">H</section>', footer: '<footer data-section="footer">F</footer>' };
 const read = (n) => files[n] ?? null;
-const cfg = (sections) => ({ title: 'Site', theme: 'theme-x', sections });
+const cfg = (stitches) => ({ title: 'Site', theme: 'theme-x', stitches });
 
 test('stitches sections in config order', () => {
   const out = stitchSections(shell, cfg(['footer', 'hero']), read);
@@ -101,4 +101,7 @@ test('{{attrs}} passes through attributes the component does not name', () => {
 test('slot content is not indented twice', () => {
   const out = expandComponents('  <x-card>\n    <p>a</p>\n    <p>b</p>\n  </x-card>', (n) => '<div>\n  {{slot}}\n</div>');
   assert.equal(out, '  <div>\n    <p>a</p>\n    <p>b</p>\n  </div>');
+});
+test('missing stitches list throws', () => {
+  assert.throws(() => stitchSections(shell, { title: 'Site', theme: 'theme-x' }, read), /stitches: \[\.\.\.\]/);
 });
