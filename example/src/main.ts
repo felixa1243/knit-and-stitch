@@ -1,11 +1,10 @@
 // Start-up for the example page: plugins, allowed APIs, state, section scripts, then Alpine and animations.
+import { Alpine } from './engine.ts'; // hands Alpine and htmx to the library
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import focus from "@alpinejs/focus";
 import 'iconify-icon';
-import { Alpine, allowHosts } from "knit-and-stitches";
+import { allowHosts } from "knit-and-stitches";
 
-Alpine.plugin(focus); // x-trap, used by <x-modal>
 gsap.registerPlugin(ScrollTrigger);
 
 // APIs stitch() may call, besides this page's own host
