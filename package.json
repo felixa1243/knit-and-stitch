@@ -1,7 +1,6 @@
 {
   "name": "knit-and-stitches",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A small typed vocabulary over Alpine and htmx for microsites, with an example landing page stitched from plain HTML sections and components.",
   "license": "MIT",
   "type": "module",
@@ -13,18 +12,24 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/knit.js"
     },
-    "./iife": "./dist/knit.iife.js"
+    "./iife": "./dist/knit.iife.js",
+    "./vite": {
+      "types": "./dist/vite/sections-plugin.d.ts",
+      "import": "./dist/vite/sections-plugin.js"
+    }
   },
   "files": [
     "dist"
   ],
   "scripts": {
     "dev": "vite --config example/vite.config.ts",
-    "build": "vite build && tsc -p tsconfig.lib.json",
+    "build": "vite build && tsc -p tsconfig.lib.json && tsc -p tsconfig.vite.json",
     "build:example": "vite build --config example/vite.config.ts",
     "preview": "vite preview --config example/vite.config.ts",
     "typecheck": "tsc",
-    "test": "node --test \"vite/**/*.test.ts\""
+    "test": "node --test \"vite/**/*.test.ts\"",
+    "check:exports": "node scripts/check-exports.mjs",
+    "prepublishOnly": "yarn typecheck && yarn test && yarn build && yarn check:exports"
   },
   "devDependencies": {
     "@alpinejs/focus": "^3.17.6",
@@ -45,5 +50,18 @@
     "@types/alpinejs__persist": "^3.17.0",
     "alpinejs": "^3.17.6",
     "htmx.org": "^2"
-  }
+  },
+  "peerDependencies": {
+    "vite": ">=6"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": "github:felixa1243/knit-and-stitch",
+  "keywords": [
+    "alpine",
+    "htmx",
+    "vite",
+    "microsite"
+  ]
 }

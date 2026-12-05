@@ -1,0 +1,15 @@
+{
+  // Part of `yarn build`: compiles the sections plugin to dist/vite/ for `knit-and-stitches/vite`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "allowImportingTsExtensions": false,
+    "rootDir": "vite",
+    "outDir": "dist/vite",
+    "types": ["node"],
+    "paths": {}
+  },
+  "include": ["vite/sections-plugin.ts"]
+}
