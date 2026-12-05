@@ -1,3 +1,17 @@
-<!-- <x-spinner label="Loading" />  Spinning ring in the current text colour; size it with a class (class="size-10").
-     Screen readers hear the label. Next to visible "Loading…" text, leave label out and add aria-hidden="true". -->
+<!--
+  <x-spinner label="Loading" class="size-10" />
+
+  A spinning ring that says "something is loading". It uses the current text colour
+  (border-current), so it matches whatever it sits in; .spinner is in src/components.css.
+
+  Attributes
+    label   what screen readers hear (role="status" announces it). Next to visible
+            "Loading…" text, leave it out and add aria-hidden="true" instead, so the
+            message is not read twice.
+    class   size and colour, e.g. size-4 inline with text, size-10 on its own, text-blue-600.
+    any other attribute (aria-hidden, x-show) lands on the outer <span> through {{attrs}}.
+
+  No state of its own. For visitors who prefer reduced motion it spins slower instead of stopping,
+  so it still shows that something is happening.
+-->
 <span class="spinner {{class}}" role="status" {{attrs}}><span class="sr-only">{{label}}</span></span>

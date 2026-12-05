@@ -121,3 +121,6 @@ test('{{uid}} in a section is unique per instance, so a section can be listed tw
   const out = stitchSections(shell, cfg(['f', 'f']), sec, () => '<input id="{{id}}">');
   assert.match(out, /id="t-f-1"><\/h2><input id="x-field-1">\n<h2 id="t-f-2"><\/h2><input id="x-field-2">/);
 });
+test('comment lines inside a component leave no blank lines', () => {
+  assert.equal(expandComponents('<x-c />', () => '<!--\n  usage\n-->\n<div>\n  <!-- note -->\n  <p>a</p> <!-- end -->\n</div>'), '<div>\n  <p>a</p> \n</div>');
+});

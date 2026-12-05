@@ -1,6 +1,28 @@
-<!-- <x-dropzone label="Upload Image" name="image" accept="image/*" required />
-     State in dropzone.js (knit "dropzone"). id is optional: left out, each one gets a unique id. -->
+<!--
+  <x-dropzone label="Upload Image" name="image" accept="image/*" required />
+
+  An image picker: click to browse or drop a file on it, and it shows a preview with the file name.
+  It is a real <input type="file"> underneath, so the image is sent with the surrounding <form>
+  (use enctype="multipart/form-data" on that form).
+
+  Attributes
+    label      text shown before a file is picked. The red * is always shown, so drop it from
+               the markup if you use the dropzone without required.
+    name       the key the file is submitted under.
+    id         optional. Left out, the build gives a unique one (x-dropzone-1…); the big <label>
+               finds the hidden input through it. Use as many dropzones per page as you like.
+    accept     file types the browse dialog offers, e.g. image/* or image/png,image/jpeg.
+               dropzone.js also rejects non-images and files over 10 MB, also for dropped files.
+    required   bare attribute: the form will not submit without a file.
+    any other attribute lands on the <input> through {{attrs}}.
+
+  State (knit "dropzone", dropzone.js)
+    own      preview: { url, name } of the picked image, or null.
+    The <input> stays the source of truth for the form: a dropped file is copied into it.
+-->
 <div class="relative" x-data="dropzone">
+  <!-- the whole box is the input's label, so clicking anywhere opens the browse dialog;
+       .prevent on dragenter/dragover is what lets the browser accept a drop here -->
   <label class="dropzone" for="{{id}}" x-on:dragenter.prevent x-on:dragover.prevent x-on:drop.prevent="drop">
     <template x-if="preview">
       <figure class="dropzone-preview">
@@ -15,5 +37,6 @@
       </span>
     </template>
   </label>
+  <!-- sr-only, not display:none: hidden inputs cannot be focused or show the "required" message -->
   <input type="file" x-ref="input" x-on:change="change" name="{{name}}" id="{{id}}" accept="{{accept}}" class="sr-only" {{required}} {{attrs}}>
 </div>
