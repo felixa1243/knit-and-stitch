@@ -18,9 +18,13 @@ This document explains how the pieces fit and why they are shaped this way. For 
 | `example/` | **The example page**: `index.html`, `site.config.ts`, `public/`, and `src/` with sections, components, styles, `threadball.ts` and `main.ts` |
 | `example/vite.config.ts` | `yarn dev` / `yarn build:example`: Tailwind, the theme prefix, the sections plugin, and an alias from `knit-and-stitches` to `../src` |
 | `vite/sections-plugin.ts` | The build step that stitches sections and expands components, with its tests |
+| `tsconfig.vite.json` | `yarn build`: compiles the sections plugin to `dist/vite/`, the `knit-and-stitches/vite` export |
+| `create/` | **`create-knit-and-stitches`**, the CLI behind `npm create knit-and-stitches`: `src/` (scaffold logic and entry), `scripts/build-template.ts`, `template-files/` |
 | `tsconfig.json` | `yarn typecheck`: one strict check over all of the above |
 
 The example imports the library by its package name, exactly as another site would; the alias (and `paths` in `tsconfig.json`) points that name at `src/`, so edits to the library show up in the page without a build.
+
+`create/template/` is generated from `example/` when the CLI is packed (`yarn build` in `create/`), so the example and the scaffold cannot drift apart. Only the files in `create/template-files/` differ (`package.json`, `tsconfig.json`, `vite.config.ts`, `_gitignore`, `README.md`), and the template's `site.config.ts` imports the plugin from `knit-and-stitches/vite` instead of `../vite`.
 
 ## The two halves
 

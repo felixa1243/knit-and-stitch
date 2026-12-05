@@ -29,7 +29,8 @@
     "typecheck": "tsc",
     "test": "node --test \"vite/**/*.test.ts\" \"create/**/*.test.ts\"",
     "check:exports": "node scripts/check-exports.mjs",
-    "prepublishOnly": "yarn typecheck && yarn test && yarn build && yarn check:exports"
+    "prepublishOnly": "yarn typecheck && yarn test && yarn build && yarn check:exports",
+    "smoke": "sh scripts/smoke.sh"
   },
   "devDependencies": {
     "@alpinejs/focus": "^3.17.6",

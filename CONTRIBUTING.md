@@ -73,6 +73,14 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the plugin, th
 - In the description, say what changed and why, how you tested it, and include before and after screenshots for visual changes.
 - Update the README or `docs/ARCHITECTURE.md` when you change how something is used or how it works.
 
+## Releasing
+
+1. Bump `version` in both `package.json` and `create/package.json` to the same value.
+2. Run `yarn smoke`. It packs both packages, scaffolds a site outside the repo, installs from the tarballs, typechecks and builds it.
+3. Publish the library first: `npm publish` at the root. The template's `^version` must already resolve on the registry.
+4. Then publish the CLI: `cd create && npm publish`.
+5. Tag `vX.Y.Z`.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the project's [MIT License](LICENSE).

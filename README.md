@@ -29,6 +29,20 @@ Knit and Stitches has two parts:
 - **Safer defaults.** The title and description are escaped, section names cannot reach outside the sections folder, and uploaded filenames are never inserted as HTML.
 - **Form that works as a handoff.** Required fields and the image upload are enforced, a dropped image is actually submitted, and the `action` is a clear placeholder for the backend.
 
+## Start a site
+
+```sh
+npm create knit-and-stitches@latest my-site
+# or: npx create-knit-and-stitches my-site
+# or: yarn create knit-and-stitches my-site
+# or: pnpm create knit-and-stitches my-site
+
+cd my-site
+npm run dev
+```
+
+This gives you a small Vite project that runs the example landing page. Edit `site.config.ts`, `src/sections/` and `src/components/` to make it yours.
+
 ## How to use
 
 1. Copy this repo for the new microsite and run `yarn install`.
