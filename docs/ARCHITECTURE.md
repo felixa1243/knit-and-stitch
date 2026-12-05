@@ -58,6 +58,7 @@ Errors stop the build: an unknown section or component, an unclosed `<x-…>` ta
 | `threadball({ ... })` | `Alpine.reactive` + `Alpine.data('threadball')`, mounted on `<body x-data="threadball">` |
 | `thread(name)` | a read of the reactive threadball (tracked by Alpine, so readers update) |
 | `tighten(name, value)` / `loosen(name)` | a write to the threadball; `loosen` restores a deep copy of the starting value |
+| `block(value)` | marks a thread for `Alpine.persist` (`@alpinejs/persist`), saved under `threadball:<name>` in `localStorage` |
 | `knit(name, state)` | `Alpine.data(name, state)` |
 | `stitch({ get, params })` | `htmx.ajax` with `swap: 'none'`, plus htmx lifecycle events mapped to `status`, `data`, `error` |
 
@@ -71,6 +72,7 @@ Errors stop the build: an unknown section or component, an unclosed `<x-…>` ta
 - **Each knit keeps its own state** under its own name (`modal`, `dropzone`, `posts`, `form`, `itemCard`, `cart`).
 - **Lift state up when it is shared.** An `x-item-card` keeps its quantity to itself; "Add to cart" moves it into the `cart` thread, which `x-cart` and the other cards read.
 - **Components talk through threads.** `tighten('modal', 'post')` in one component updates every component reading the `modal` thread, so one component "broadcasts" to others without knowing they exist. `thread`, `tighten` and `loosen` are importable in JS and also reachable from markup, because the threadball is the outermost Alpine scope.
+- **Persistence is per thread.** `block()` in `src/threadball.js` is the only switch: components keep calling `tighten`/`loosen` and never touch storage. The persist plugin is registered in `knit.js`, because `threadball()` runs as an import, before `main.js`'s own code. An unreadable saved value is removed instead of breaking the page.
 - **Fail loudly.** `thread`, `tighten` and `loosen` throw on a name the threadball does not declare, so a typo cannot silently create a stray local value. Getters (like `dateRangeLabel`) can be read but not tightened.
 
 Rules of thumb:

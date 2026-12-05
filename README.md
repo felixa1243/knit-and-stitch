@@ -12,7 +12,7 @@ Knit and Stitches is a microsite boilerplate. You knit small **components** (inp
 
 ## The problem this solves
 
-**Primary problem:** use Node libraries (Tailwind, Alpine, htmx, GSAP, Iconify) on plain, vanilla HTML without the overhead of a framework. No React/Vue/Astro, no templating engine, no runtime dependency beyond the libraries themselves. Vite only bundles; the output is ordinary HTML, CSS and JS that a backend developer can read and take over.
+**Primary problem:** use Node libraries (Tailwind, Alpine (+ focus and persist), htmx, GSAP, Iconify) on plain, vanilla HTML without the overhead of a framework. No React/Vue/Astro, no templating engine, no runtime dependency beyond the libraries themselves. Vite only bundles; the output is ordinary HTML, CSS and JS that a backend developer can read and take over.
 
 **What it gives you**
 
@@ -104,7 +104,7 @@ Small reusable pieces are HTML files in `src/components/`. Use one in a section 
 | `x-posts` | `limit`, `class`; latest posts from JSONPlaceholder via htmx, click one to open the `post` modal |
 | `x-spinner` | `label` (read by screen readers), `class` (size it, e.g. `size-10`) |
 | `x-countdown` | `to` (date, e.g. `2077-12-31T00:00:00`; add `Z` or `+07:00` to fix the time zone), `label`, `class`; slot = message once the date has passed |
-| `x-item-card` | `sku` (unique per item; keys the cart line), `name`, `price` (a number), `class`; slot = description. Keeps its own quantity; "Add to cart" lifts it into the `cart` thread |
+| `x-item-card` | `sku` (unique per item; keys the saved cart), `name`, `price` (a number), `class`; slot = description. Keeps its own quantity; "Add to cart" lifts it into the `cart` thread |
 | `x-cart` | `title`, `class`; lists the `cart` thread with remove, total (`currency` thread) and clear |
 
 To add one, create `src/components/<name>.html` and use `<x-name>`. Put `{{attrs}}` on the element that should receive extra attributes.
@@ -123,6 +123,7 @@ State and data loading use a few words from `src/knit.js`, so a microsite never 
 | `thread('name')` | Reads a thread. In markup you can also just write its name. |
 | `tighten('name', value)` | Sets a thread. Every component that reads it updates. |
 | `loosen('name')` | Puts a thread back to its starting value. |
+| `block(value)` | In `threadball()`: the thread keeps its value across reloads (saved in `localStorage`). |
 | `knit('name', () => ({ ... }))` | Gives a component its own state, used in markup as `x-data="name"`. |
 | `stitch({ get, params })` | Spread into a knit to load JSON: adds `status`, `data`, `error` and `pull()`. |
 | `stitches: [...]` | In `site.config.js`: the sections on the page, in order. |
@@ -142,6 +143,15 @@ threadball({
 <p x-text="selectedPost?.title"></p>
 ```
 
+**Keeping a thread across reloads:** wrap its starting value in `block()`. Blocking is what knitters do to set a finished piece so it keeps its shape.
+
+```js
+// src/threadball.js
+cart: block([]),  // saved as "threadball:cart" in localStorage
+```
+
+Every `tighten` and `loosen` is saved, so `loosen('cart')` empties the saved cart too. A saved value that cannot be read is dropped and the thread starts fresh. Only block plain data (arrays, objects, strings, numbers); it is stored as JSON.
+
 **A component** gets its own state with `knit`, and talks to others only through threads:
 
 ```js
@@ -155,7 +165,7 @@ knit('counter', () => ({
 }));
 ```
 
-**Lifting state up.** Keep a value in the component while only it cares, and move it into a thread once another component needs it. `x-item-card` and `x-cart` in the `shop` section show this: each card keeps its own quantity, and "Add to cart" calls `tighten('cart', …)`. The cart and every card's "N in cart" line read that same thread, so none of them knows about the others.
+**Lifting state up.** Keep a value in the component while only it cares, and move it into a thread once another component needs it. `x-item-card` and `x-cart` in the `shop` section show this: each card keeps its own quantity, and "Add to cart" calls `tighten('cart', …)`. The cart and every card's "N in cart" line read that same thread, so none of them knows about the others. The `cart` thread is blocked, so the cart survives a reload.
 
 Every file in `src/components/*.js` is loaded automatically. Never write `x-data="{ … }"` in markup; make a `knit` instead.
 
