@@ -20,6 +20,6 @@
     // the example imports the library by its package name, as another site would
     "paths": { "knit-and-stitches": ["./src/index.ts"] }
   },
-  "include": ["src", "example", "vite", "vite.config.ts"],
+  "include": ["src", "example", "vite", "vite.config.ts", "create/src", "create/scripts"],
   "exclude": ["example/dist"]
 }

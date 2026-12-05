@@ -27,7 +27,7 @@
     "build:example": "vite build --config example/vite.config.ts",
     "preview": "vite preview --config example/vite.config.ts",
     "typecheck": "tsc",
-    "test": "node --test \"vite/**/*.test.ts\"",
+    "test": "node --test \"vite/**/*.test.ts\" \"create/**/*.test.ts\"",
     "check:exports": "node scripts/check-exports.mjs",
     "prepublishOnly": "yarn typecheck && yarn test && yarn build && yarn check:exports"
   },

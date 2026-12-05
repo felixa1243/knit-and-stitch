@@ -1,0 +1,22 @@
+{
+  "name": "create-knit-and-stitches",
+  "version": "0.1.0",
+  "description": "Scaffold a Knit and Stitches microsite: npm create knit-and-stitches@latest my-site",
+  "license": "MIT",
+  "type": "module",
+  "repository": "github:felixa1243/knit-and-stitch",
+  "bin": {
+    "create-knit-and-stitches": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "template"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build-template.ts",
+    "prepack": "npm run build"
+  }
+}
