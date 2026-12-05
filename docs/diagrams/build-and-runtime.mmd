@@ -1,15 +1,15 @@
 flowchart LR
-  subgraph Build["Build (Vite)"]
-    cfg[site.config.js] --> plugin
+  subgraph Build["Build (Vite, example/vite.config.ts)"]
+    cfg[site.config.ts] --> plugin
     idx[index.html] --> plugin
     sec[src/sections/*.html] --> plugin
     cmp[src/components/*.html] --> plugin
     plugin["sections plugin<br/>stitch sections, expand x-* tags"] --> html[dist/index.html]
     css[src/style.css + components.css] --> tw[Tailwind] --> outcss[dist/assets/*.css]
-    js[src/main.js + *.js] --> bundle[Rollup] --> outjs[dist/assets/*.js]
+    js["src/main.ts + *.ts<br/>+ knit-and-stitches"] --> bundle[Rollup] --> outjs[dist/assets/*.js]
   end
   subgraph Runtime["Browser"]
-    html --> boot[main.js boot]
+    html --> boot[main.ts boot]
     outjs --> boot
     boot --> alpine[Alpine: state + rendering]
     boot --> htmx[htmx: requests]

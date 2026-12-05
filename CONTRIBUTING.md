@@ -10,7 +10,7 @@ Thanks for helping. This guide covers setup, how the project is organised, and w
 
 ## Setup
 
-You need Node 22 or newer (the test script uses `node --test` globs) and Yarn.
+You need Node 22.18 or newer (the plugin tests are TypeScript, run by Node's built-in type stripping) and Yarn.
 
 ```bash
 yarn install
@@ -21,42 +21,50 @@ yarn dev
 ```
 
 ```bash
+yarn typecheck
+```
+
+```bash
 yarn test
 ```
 
-`yarn dev` starts the dev server and reloads when a section or component file changes. `yarn build` writes the site to `dist/`.
+`yarn dev` serves the example page and reloads when a section or component file changes. `yarn build` writes the library (bundle and `.d.ts` types) to `dist/`; `yarn build:example` writes the example page to `example/dist/`.
 
 ## Where things live
 
 | Path | What |
 |------|------|
-| `site.config.js` | Title, theme and `stitches` (the sections on the page) |
-| `src/sections/` | Page blocks (`<name>.html`, optional `<name>.js`) |
-| `src/components/` | HTML components used as `<x-name>`, and their `knit` scripts |
-| `src/knit.js` | The vocabulary: `threadball`, `thread`, `tighten`, `loosen`, `knit`, `stitch` |
-| `src/threadball.js` | Shared state (threads) |
-| `src/components.css` | Component classes (`card`, `input`, `btn`, …) |
-| `src/main.js` | Start-up: htmx setup, Alpine registration, animations |
-| `vite/sections-plugin.js` | Build step that stitches sections and expands components, with tests next to it |
+| `src/knit.ts` | The library's vocabulary: `threadball`, `thread`, `tighten`, `loosen`, `block`, `knit`, `stitch`, `allowHosts` |
+| `src/types.ts` | Its types (`Threads`, `Stitch`, `KnitFactory`, …) |
+| `src/index.ts` | The package entry: what `knit-and-stitches` exports |
+| `example/site.config.ts` | Title, theme and `stitches` (the sections on the page) |
+| `example/src/sections/` | Page blocks (`<name>.html`, optional `<name>.ts`) |
+| `example/src/components/` | HTML components used as `<x-name>`, and their `knit` scripts |
+| `example/src/threadball.ts` | The example's shared state (threads) and their registered types |
+| `example/src/components.css` | Component classes (`card`, `input`, `btn`, …) |
+| `example/src/main.ts` | Start-up: plugins, allowed hosts, animations |
+| `vite/sections-plugin.ts` | Build step that stitches sections and expands components, with tests next to it |
 | `docs/` | Architecture doc and logo |
 
-Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the plugin, the state model or the htmx wiring.
+Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the plugin, the state model, the types or the htmx wiring.
 
 ## Conventions
 
-- **Plain output first.** `dist/` must stay readable HTML, CSS and JS. Do not add a framework or a runtime templating library.
+- **Plain output first.** The built page must stay readable HTML, CSS and JS. Do not add a framework or a runtime templating library.
 - **No new dependency for a few lines of code.** Use what is already installed (Tailwind, Alpine, htmx, GSAP, Iconify) or write the small piece yourself.
-- **Use the knitting vocabulary.** Component state goes in `knit()`, shared state in a thread in `src/threadball.js`, data loading in `stitch()`. No `x-data="{ … }"` in markup.
-- **Components:** one file per component in `src/components/`, starting with a comment that shows how to use it. Use `{{attrs}}` on the element that should receive extra attributes. Put reusable styling in `src/components.css`, not in long utility strings repeated across files.
+- **Use the knitting vocabulary.** Component state goes in `knit()`, shared state in a thread in `example/src/threadball.ts`, data loading in `stitch()`. No `x-data="{ … }"` in markup.
+- **TypeScript, strict.** `yarn typecheck` must pass. Type data that crosses files (`CartLine`, `Post` in `example/src/types.ts`) instead of using `any`. Import paths: `.js` inside `src/` (its declarations are read by other projects), `.ts` elsewhere (Node and Vite run those files directly). Only erasable syntax: no `enum` or `namespace`.
+- **Components:** one file per component in `example/src/components/`, starting with a comment that shows how to use it. Use `{{attrs}}` on the element that should receive extra attributes. Put reusable styling in `example/src/components.css`, not in long utility strings repeated across files.
 - **Accessibility:** every input has a label (it may be `sr-only`), buttons have text or an `aria-label`, and animations respect reduced motion.
 - **Fail loudly.** If something is misconfigured, throw a message that names the file or setting, rather than silently doing nothing.
 - **Comments** explain why, not what.
 
 ## Tests
 
-- Changes to `vite/sections-plugin.js` need a test in `vite/sections-plugin.test.js` (Node's built-in test runner, no extra packages).
+- Changes to `vite/sections-plugin.ts` need a test in `vite/sections-plugin.test.ts` (Node's built-in test runner, no extra packages).
+- Changes to the library's types: check them against the example (`yarn typecheck`), including that mistakes still fail (a `// @ts-expect-error` line is a good way to pin that).
 - For UI changes, check the page at a phone width (375px) and a desktop width (1440px), and say in the pull request that you did.
-- `yarn build` must succeed.
+- `yarn build` and `yarn build:example` must succeed.
 
 ## Commits and pull requests
 
