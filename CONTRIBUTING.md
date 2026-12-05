@@ -30,10 +30,11 @@ yarn test
 
 | Path | What |
 |------|------|
-| `site.config.js` | Title, theme and which sections are on the page |
+| `site.config.js` | Title, theme and `stitches` (the sections on the page) |
 | `src/sections/` | Page blocks (`<name>.html`, optional `<name>.js`) |
-| `src/components/` | HTML components used as `<x-name>`, and their `Alpine.data` scripts |
-| `src/root.js` | Shared Alpine state |
+| `src/components/` | HTML components used as `<x-name>`, and their `knit` scripts |
+| `src/knit.js` | The vocabulary: `threadball`, `thread`, `tighten`, `loosen`, `knit`, `stitch` |
+| `src/threadball.js` | Shared state (threads) |
 | `src/components.css` | Component classes (`card`, `input`, `btn`, …) |
 | `src/main.js` | Start-up: htmx setup, Alpine registration, animations |
 | `vite/sections-plugin.js` | Build step that stitches sections and expands components, with tests next to it |
@@ -45,7 +46,7 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the plugin, th
 
 - **Plain output first.** `dist/` must stay readable HTML, CSS and JS. Do not add a framework or a runtime templating library.
 - **No new dependency for a few lines of code.** Use what is already installed (Tailwind, Alpine, htmx, GSAP, Iconify) or write the small piece yourself.
-- **State goes in `Alpine.data`.** No `x-data="{ … }"` in markup. Shared values go in `src/root.js`; a component's own values go in its own `Alpine.data`.
+- **Use the knitting vocabulary.** Component state goes in `knit()`, shared state in a thread in `src/threadball.js`, data loading in `stitch()`. No `x-data="{ … }"` in markup.
 - **Components:** one file per component in `src/components/`, starting with a comment that shows how to use it. Use `{{attrs}}` on the element that should receive extra attributes. Put reusable styling in `src/components.css`, not in long utility strings repeated across files.
 - **Accessibility:** every input has a label (it may be `sr-only`), buttons have text or an `aria-label`, and animations respect reduced motion.
 - **Fail loudly.** If something is misconfigured, throw a message that names the file or setting, rather than silently doing nothing.

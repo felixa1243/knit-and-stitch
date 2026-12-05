@@ -1,5 +1,5 @@
 <!-- <x-dropzone label="Upload Image" name="image" id="image-upload" accept="image/*" required />
-     State in dropzone.js (Alpine.data "dropzone"); use as many as you need, each with its own id. -->
+     State in dropzone.js (knit "dropzone"); use as many as you need, each with its own id. -->
 <div class="relative" x-data="dropzone">
   <label class="dropzone" for="{{id}}" x-on:dragenter.prevent x-on:dragover.prevent x-on:drop.prevent="drop">
     <template x-if="preview">

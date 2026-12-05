@@ -4,7 +4,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { focus } from "@alpinejs/focus";
 import 'iconify-icon';
 import htmx from "htmx.org";
-import registerRoot from "./root.js";
 window.Alpine = Alpine;
 window.htmx = htmx;
 Alpine.plugin(focus);
@@ -24,9 +23,9 @@ document.addEventListener('htmx:beforeSend', ({ detail: { xhr } }) => {
 // HTML that htmx swaps in is picked up by Alpine on its own; markup Alpine renders (x-for, x-if) with hx-* attributes needs x-htmx
 Alpine.directive('htmx', (el) => htmx.process(el));
 
-// Alpine.data: root (shared state) + one per component script, src/components/<name>.js exporting default (Alpine) => Alpine.data(...)
-registerRoot(Alpine);
-for (const mod of Object.values(import.meta.glob('./components/*.js', { eager: true }))) mod.default(Alpine);
+// state: the threadball (shared) and every component's knit() (src/knit.js explains the words)
+import './threadball.js';
+import.meta.glob('./components/*.js', { eager: true });
 
 // data-anim="<preset>" animates in once on scroll. Optional (all ms): data-anim-duration, data-anim-delay,
 // data-anim-stagger (animates the element's children one after another instead of the element itself)
@@ -61,7 +60,7 @@ const modules = import.meta.glob('./sections/*.js');
         const load = modules[`./sections/${root.dataset.section}.js`];
         if (!load) continue;
         // one broken section must not stop Alpine for the rest of the page
-        try { (await load()).init(root, Alpine); } catch (err) { console.error(`Section "${root.dataset.section}" failed:`, err); }
+        try { (await load()).init?.(root, Alpine); } catch (err) { console.error(`Section "${root.dataset.section}" failed:`, err); }
     }
     Alpine.start();
     animate();

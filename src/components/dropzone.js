@@ -1,5 +1,7 @@
+import { knit } from '../knit.js';
+
 // x-data="dropzone": image picker with preview. The <input type="file"> (x-ref="input") stays the source of truth for the form.
-export default (Alpine) => Alpine.data('dropzone', () => ({
+knit('dropzone', () => ({
     preview: null, // { url, name } of the chosen image
 
     pick(file) {
