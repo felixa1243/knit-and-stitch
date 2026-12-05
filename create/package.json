@@ -1,6 +1,6 @@
 {
   "name": "create-knit-and-stitches",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scaffold a Knit and Stitches microsite: npm create knit-and-stitches@latest my-site",
   "license": "MIT",
   "type": "module",

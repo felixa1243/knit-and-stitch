@@ -8,7 +8,7 @@
 
 Knit and Stitches has two parts:
 
-- **The library** (`src/`, TypeScript): a small typed vocabulary over Alpine and htmx. `threadball`, `thread`, `tighten`, `loosen`, `block`, `knit` and `stitch` cover shared state, component state, persistence and data loading. `yarn build` bundles it, with its types, into `dist/`.
+- **The library** (`src/`, TypeScript): a small typed vocabulary over Alpine and htmx. `threadball`, `thread`, `tighten`, `loosen`, `block`, `knit` and `stitch` cover shared state, component state, persistence and data loading. `yarn build` writes it, with its types, into `dist/`. It imports neither Alpine nor htmx: the page hands them over with `use()`.
 - **The example page** (`example/`): a full landing page built with the library. You knit small **components** (inputs, buttons, modals) into **sections**, and stitch sections into one page. A small Vite plugin (`vite/`) does the stitching at build time, so the output is plain, unminified HTML a backend developer can take over. Copy it as the starting point for a new microsite.
 
 **Docs:** [How it is built](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [License](LICENSE)
@@ -228,32 +228,54 @@ Mistakes fail loudly: besides the compile errors, `tighten('nope', 1)` in markup
 
 ## The library
 
-`yarn build` bundles the library into `dist/`, with Alpine, htmx and `@alpinejs/persist` included, so a page needs nothing else:
+`yarn build` writes the library to `dist/`. It does not include Alpine or htmx: your page hands them over with `use()`, so you choose the copy and the version (npm, a CDN, or a stand-in with the same shape).
 
 - `dist/knit.js`: ES module, with type declarations (`dist/index.d.ts`)
 - `dist/knit.iife.js`: for a plain `<script>` tag, exposes `window.Knit`
 
-Both export the vocabulary, `money`, `Alpine` (call `Alpine.start()` once, after the threadball and every knit) and `htmx`. The types are exported too: `Threads`, `ThreadName`, `ThreadValue`, `SettableThreadName`, `KnitFactory`, `Stitch`, `StitchOptions`, `StitchParams`, `StitchStatus`.
+Both export `use`, the vocabulary and `money`. The types are exported too: `Threads`, `ThreadName`, `ThreadValue`, `SettableThreadName`, `KnitFactory`, `Stitch`, `StitchOptions`, `StitchParams`, `StitchStatus`, `Engine`, `HtmxLike`.
+
+| Package | Needed for |
+|---|---|
+| `alpinejs` (>=3) | everything |
+| `htmx.org` (>=2) | `stitch()` only |
+| `@alpinejs/persist` (>=3) | `block()` only |
+
+Install what you use, then hand it over once, before `Alpine.start()`:
 
 ```ts
-import { threadball, block, knit, tighten, thread, Alpine } from 'knit-and-stitches';
+import Alpine from 'alpinejs';
+import htmx from 'htmx.org';
+import persist from '@alpinejs/persist';
+import { use, threadball, block, knit, tighten, thread } from 'knit-and-stitches';
+
+use({ Alpine, htmx, persist }); // htmx and persist are optional
+// threadball() and knit() may run before or after use(); calls made earlier are held until it runs
+Alpine.start(); // once, after the threadball and every knit
 ```
+
+`example/src/engine.ts` does this for the example page. With script tags, load Alpine and htmx yourself:
 
 ```html
 <body x-data="threadball">
   <button x-data="liker" @click="like()">Like <span x-text="likes"></span></button>
 
+  <script src="https://unpkg.com/htmx.org@2"></script>
   <script src="knit.iife.js"></script>
   <script>
-    const { threadball, block, knit, tighten, thread, Alpine } = Knit;
-    threadball({ likes: block(0) });
-    knit('liker', () => ({ like() { tighten('likes', thread('likes') + 1); } }));
-    Alpine.start(); // once, after the threadball and every knit
+    document.addEventListener('alpine:init', () => {
+      Knit.use({ Alpine, htmx });
+      Knit.threadball({ likes: 0 });
+      Knit.knit('liker', () => ({ like() { Knit.tighten('likes', Knit.thread('likes') + 1); } }));
+    });
   </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3/dist/cdn.min.js"></script>
 </body>
 ```
 
-Only the runtime is in the bundle: components, sections, styles, the sections plugin and the focus plugin (used by `x-modal`) belong to the example page.
+Alpine starts itself when its script loads. `block()` needs the persist plugin handed to `use()`, which the npm package allows; the CDN build of the plugin does not expose a global, so with script tags keep to plain threads.
+
+Only the runtime is in the library: components, sections, styles, the sections plugin and the focus plugin (used by `x-modal`) belong to the example page.
 
 ## Add a section
 

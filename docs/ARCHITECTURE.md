@@ -71,7 +71,7 @@ Errors stop the build: an unknown section or component, an unclosed `<x-…>` ta
 
 ## The knitting vocabulary
 
-`src/knit.ts` gives a microsite a few words instead of Alpine and htmx plumbing. Everything underneath is still plain Alpine and htmx, so nothing stops you dropping down a level when you need to.
+`src/knit.ts` gives a microsite a few words instead of Alpine and htmx plumbing. Everything underneath is still plain Alpine and htmx, the copies the page hands to `use()`, so nothing stops you dropping down a level when you need to.
 
 | Word | Built on |
 |------|----------|
@@ -119,7 +119,7 @@ Design choices:
 - **Errors become state.** HTTP errors, network errors, timeouts and blocked hosts all set `status = 'error'` with a readable `error`; the promise `htmx.ajax` returns is caught so nothing goes unhandled.
 - **Markup rendered by Alpine** (`x-for`, `x-if`) that contains `hx-*` attributes needs `x-htmx` on that element, because htmx only processes HTML it swapped itself.
 
-**Security.** htmx 2 allows same-origin requests only. `knit.js` turns that off and keeps an allowlist instead: the page's own host plus whatever `allowHosts()` adds (`example/src/main.ts` allows JSONPlaceholder). A request to any other host is cancelled before it is sent and `stitch` reports which host to allow. This setup lives in the library, not the page, so the bundled runtime behaves the same on any page. A small shim stops htmx from asking cross-origin responses for its `HX-*` headers, which otherwise logs a "Refused to get unsafe header" error per header.
+**Security.** htmx 2 allows same-origin requests only. `knit.js` turns that off and keeps an allowlist instead: the page's own host plus whatever `allowHosts()` adds (`example/src/main.ts` allows JSONPlaceholder). A request to any other host is cancelled before it is sent and `stitch` reports which host to allow. This setup lives in the library, not the page (`use()` applies it when it is given htmx), so the runtime behaves the same on any page. A small shim stops htmx from asking cross-origin responses for its `HX-*` headers, which otherwise logs a "Refused to get unsafe header" error per header.
 
 ## Animations
 
@@ -160,7 +160,7 @@ The plugin and its tests are TypeScript too. Node 22.18+ runs them directly by s
 
 ## The bundled library
 
-`yarn build` runs Vite in library mode on `src/index.ts` (`vite.config.ts`, without the example's plugins), writing an ES module and a script-tag (IIFE) build exposing `window.Knit` to `dist/`, unminified like the page; then `tsc -p tsconfig.lib.json` adds the `.d.ts` files. Alpine, htmx and the persist plugin are bundled in; the entry also exports `Alpine` (for `Alpine.start()`) and `htmx`, and sets `window.Alpine` if the page has none. `package.json` points `exports` at `dist/knit.js` and `dist/index.d.ts`.
+`yarn build` runs Vite in library mode on `src/index.ts` (`vite.config.ts`, without the example's plugins), writing an ES module and a script-tag (IIFE) build exposing `window.Knit` to `dist/`, unminified like the page; then `tsc -p tsconfig.lib.json` adds the `.d.ts` files. Alpine, htmx and the persist plugin are not bundled and not imported: the page hands them over with `use({ Alpine, htmx, persist })` (types only come from `alpinejs`), so it picks the copy and the version, and `htmx` and `persist` are optional. `use()` also sets `window.Alpine` if the page has none. `threadball()` and `knit()` calls that run before `use()` are held and applied by it, because bundlers do not keep the written import order (Vite puts eager glob imports first). `package.json` points `exports` at `dist/knit.js` and `dist/index.d.ts`.
 
 ## Editing the diagrams
 

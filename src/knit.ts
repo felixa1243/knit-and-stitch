@@ -1,10 +1,11 @@
 // Knit and Stitches runtime: a small vocabulary over Alpine (state) and htmx (requests).
 //
+//   use({ Alpine, htmx })     hand over the page's own Alpine (and htmx, for stitch); call first
 //   threadball({ ... })       shared state for the whole page; each key is a thread
 //   thread(name)              read a thread
 //   tighten(name, value)      set a thread; every component reading it updates
 //   loosen(name)              put a thread back to its starting value
-//   block(value)              in threadball(): keep this thread across reloads (localStorage, via @alpinejs/persist)
+//   block(value)              in threadball(): keep this thread across reloads (localStorage, via the @alpinejs/persist plugin)
 //   knit(name, () => ({}))    a component's own state, used in markup as x-data="name"
 //   stitch({ get, params })   mixin for a knit: loads JSON through htmx, gives status, data, error and pull()
 //   allowHosts(...hosts)      let stitch() reach these hosts besides the page's own
@@ -12,30 +13,79 @@
 // thread, tighten and loosen work in markup too (@click="tighten('modal', 'agreement')"),
 // because the threadball sits on <body x-data="threadball"> and every component inherits its scope.
 // The types they use are in types.ts.
-import Alpine from 'alpinejs';
-import htmx from 'htmx.org';
-import persist from '@alpinejs/persist';
+import type { Alpine as AlpineType } from 'alpinejs';
 import type { KnitFactory, SettableThreadName, Stitch, StitchOptions, ThreadName, ThreadValue } from './types.js';
 
-Alpine.plugin(persist); // registered here: threadball() runs on import, before the page's own start-up code
+declare global {
+    interface Window { Alpine: AlpineType }
+}
+
+/** The part of htmx this library calls. The real htmx fits; so can any stand-in with these four members. */
+export interface HtmxLike {
+    config: { selfRequestsOnly: boolean };
+    ajax(verb: string, path: string, context: { source: Element; values: object; swap: string }): Promise<void>;
+    process(el: Element): void;
+    trigger(el: Element, event: string): void;
+}
+
+/** What the page hands to use(): its own Alpine, htmx if it calls stitch(), and the @alpinejs/persist plugin if a thread uses block(). */
+export interface Engine { Alpine: AlpineType; htmx?: HtmxLike; persist?: Parameters<AlpineType['plugin']>[0] }
+
+type Persist = (key: string, ref: { get: () => unknown; set: (v: unknown) => void }) => unknown;
+let A: AlpineType | undefined; // set once by use()
+let H: HtmxLike | undefined;
+// threadball() and knit() may run before use() (module order is not always the order written): they wait here
+const waiting: (() => void)[] = [];
+const withAlpine = (fn: (Alpine: AlpineType) => void) => (A ? fn(A) : void waiting.push(() => fn(A!)));
+const http = (): HtmxLike => H ?? fail('stitch() needs htmx: call use({ Alpine, htmx })');
+function fail(message: string): never { throw new Error(message); }
 
 // htmx only talks to these hosts. htmx 2 allows same-origin requests only; this keeps an
 // allowlist instead, so stitch() can reach the APIs you name with allowHosts() and nothing else.
 const hosts = new Set([location.host]);
-htmx.config.selfRequestsOnly = false;
-document.addEventListener('htmx:validateUrl', (e) => {
-    if (!hosts.has((e as CustomEvent<{ url: URL }>).detail.url.host)) e.preventDefault();
-});
-// htmx asks every response for its HX-* headers by name; on cross-origin APIs that logs "Refused to get unsafe header"
-// for each one. Only look up headers the response actually exposes.
-document.addEventListener('htmx:beforeSend', (e) => {
-    const { xhr } = (e as CustomEvent<{ xhr: XMLHttpRequest }>).detail;
-    const get = xhr.getResponseHeader.bind(xhr);
-    const exposed = (name: string) => `\n${xhr.getAllResponseHeaders()}`.toLowerCase().includes(`\n${name.toLowerCase()}:`);
-    xhr.getResponseHeader = (name) => (exposed(name) ? get(name) : null);
-});
-// HTML that htmx swaps in is picked up by Alpine on its own; markup Alpine renders (x-for, x-if) with hx-* attributes needs x-htmx
-Alpine.directive('htmx', (el) => htmx.process(el));
+
+/**
+ * Hand the library the Alpine (and htmx) your page runs on. Call it once, before Alpine.start();
+ * the library imports neither, so you choose the copy and the version (npm, a CDN, or a stand-in
+ * with the same shape):
+ *
+ *   import Alpine from 'alpinejs';
+ *   import htmx from 'htmx.org';
+ *   import persist from '@alpinejs/persist';
+ *   use({ Alpine, htmx, persist });
+ *
+ * threadball() and knit() calls made earlier than use() are held and applied by it, so module
+ * order does not matter. persist is only needed when a thread uses block(); htmx only for stitch(). With it, use() also allows requests to hosts beyond the page's
+ * own (see allowHosts) and registers the x-htmx directive, which lets htmx see hx-* attributes in
+ * markup Alpine renders (x-for, x-if); HTML that htmx swaps in is picked up by Alpine on its own.
+ *
+ * @throws when called a second time
+ */
+export function use({ Alpine, htmx, persist }: Engine): void {
+    if (A) throw new Error('use() was called twice: hand over Alpine and htmx once');
+    A = Alpine;
+    window.Alpine ??= Alpine; // Alpine's plugins and devtools look for it here
+    if (persist) Alpine.plugin(persist);
+    if (htmx) wireHtmx(Alpine, htmx);
+    for (const run of waiting.splice(0)) run();
+}
+
+function wireHtmx(Alpine: AlpineType, htmx: HtmxLike): void {
+    H = htmx;
+    htmx.config.selfRequestsOnly = false;
+    document.addEventListener('htmx:validateUrl', (e) => {
+        if (!hosts.has((e as CustomEvent<{ url: URL }>).detail.url.host)) e.preventDefault();
+    });
+    // htmx asks every response for its HX-* headers by name; on cross-origin APIs that logs "Refused to get unsafe header"
+    // for each one. Only look up headers the response actually exposes.
+    document.addEventListener('htmx:beforeSend', (e) => {
+        const { xhr } = (e as CustomEvent<{ xhr: XMLHttpRequest }>).detail;
+        const get = xhr.getResponseHeader.bind(xhr);
+        const exposed = (name: string) => `\n${xhr.getAllResponseHeaders()}`.toLowerCase().includes(`\n${name.toLowerCase()}:`);
+        xhr.getResponseHeader = (name) => (exposed(name) ? get(name) : null);
+    });
+    Alpine.directive('htmx', (el) => htmx.process(el));
+}
 
 /**
  * Let stitch() (and any htmx request) reach these hosts, besides the page's own.
@@ -113,16 +163,23 @@ export function threadball(threads: object): void {
         if (isBlocked(d.value)) { raw[name] = d.value.value; blocked.push(name); }
         if ('value' in d && typeof raw[name] !== 'function') start[name] = structuredClone(raw[name]);
     }
-    const live = Alpine.reactive(raw);
-    ball = live;
-    for (const name of blocked) {
-        const key = `threadball:${name}`;
-        const keep = () => Alpine.persist(key, { get: () => live[name], set: (v) => { live[name] = v; } });
-        // unreadable saved value (edited by hand, old format): drop it and start fresh instead of breaking the page
-        try { keep(); } catch { localStorage.removeItem(key); keep(); }
-    }
-    Object.assign(live, { thread, tighten, loosen }); // reachable from markup through Alpine's scope
-    Alpine.data('threadball', () => live);
+    ball = raw; // claimed now, so a second call throws even before use() has run
+    withAlpine((A) => {
+        const Alpine = A as AlpineType & { persist?: Persist }; // persist exists once the plugin is registered
+        const live = Alpine.reactive(raw);
+        ball = live;
+        if (blocked.length && !Alpine.persist) {
+            throw new Error('block() needs the persist plugin: use({ Alpine, persist }) with persist from @alpinejs/persist');
+        }
+        for (const name of blocked) {
+            const key = `threadball:${name}`;
+            const keep = () => Alpine.persist!(key, { get: () => live[name], set: (v) => { live[name] = v; } });
+            // unreadable saved value (edited by hand, old format): drop it and start fresh instead of breaking the page
+            try { keep(); } catch { localStorage.removeItem(key); keep(); }
+        }
+        Object.assign(live, { thread, tighten, loosen }); // reachable from markup through Alpine's scope
+        Alpine.data('threadball', () => live);
+    });
 }
 
 // Guard for thread/tighten/loosen: a typo in a name throws with the fix, instead of quietly
@@ -130,6 +187,7 @@ export function threadball(threads: object): void {
 // in TypeScript; this catches it in plain JavaScript and in markup.
 const known = (name: string, settable: boolean): Ball => {
     if (!ball) throw new Error('No threadball yet: call threadball() before using threads');
+    if (!A) throw new Error('Alpine has not been handed over yet: call use({ Alpine })');
     if (settable ? !(name in start) : !(name in ball)) {
         throw new Error(`Unknown ${settable ? 'settable ' : ''}thread "${name}": add it to threadball()`);
     }
@@ -207,7 +265,7 @@ export function loosen(name: SettableThreadName): void {
  *   (see example/src/components/modal.ts)
  */
 export function knit<State extends object, Args extends unknown[] = []>(name: string, state: KnitFactory<State, Args>): void {
-    Alpine.data(name, state);
+    withAlpine((Alpine) => Alpine.data(name, state));
 }
 
 // elements whose htmx events are already wired to their stitch state (wire once per element)
@@ -261,9 +319,9 @@ export function stitch<Data = unknown, Self = unknown>({ get, params }: StitchOp
             }
             // response is JSON, so nothing is swapped into the page
             // failures already land in status/error, so the returned promise needs no handler
-            return htmx.ajax('get', get, { source: el, values: params?.call(this as unknown as Self) ?? {}, swap: 'none' }).catch(() => {});
+            return http().ajax('get', get, { source: el, values: params?.call(this as unknown as Self) ?? {}, swap: 'none' }).catch(() => {});
         },
         fray(this: This, message: string) { this.status = 'error'; this.error = message; }, // a frayed thread: the request failed
-        destroy(this: This) { htmx.trigger(this.$el, 'htmx:abort'); }, // removed mid-request: drop it
+        destroy(this: This) { H?.trigger(this.$el, 'htmx:abort'); }, // removed mid-request: drop it
     };
 }
