@@ -6,7 +6,10 @@
 
 # Knit and Stitches
 
-Knit and Stitches is a microsite boilerplate. You knit small **components** (inputs, buttons, modals) into **sections**, and stitch sections into a single landing page. You pick the sections, their order and the theme in `site.config.js`; only the enabled sections end up in the built page. Output is unminified so it can be handed to a backend developer.
+Knit and Stitches has two parts:
+
+- **The library** (`src/`, TypeScript): a small typed vocabulary over Alpine and htmx. `threadball`, `thread`, `tighten`, `loosen`, `block`, `knit` and `stitch` cover shared state, component state, persistence and data loading. `yarn build` bundles it, with its types, into `dist/`.
+- **The example page** (`example/`): a full landing page built with the library. You knit small **components** (inputs, buttons, modals) into **sections**, and stitch sections into one page. A small Vite plugin (`vite/`) does the stitching at build time, so the output is plain, unminified HTML a backend developer can take over. Copy it as the starting point for a new microsite.
 
 **Docs:** [How it is built](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [License](LICENSE)
 
@@ -16,44 +19,44 @@ Knit and Stitches is a microsite boilerplate. You knit small **components** (inp
 
 **What it gives you**
 
-- **One page, many variants.** Sections live in their own files and are switched on, off and reordered from `site.config.js`. A new microsite is a copy of the repo plus a config edit, not a rewrite.
-- **HTML components without a framework.** `<x-input>`, `<x-button>`, `<x-modal>` and friends are plain HTML files expanded at build time, so `dist/` holds ordinary markup.
-- **Only what is enabled ships.** Disabled sections are absent from the built HTML, and their JavaScript is never loaded. Stitching and component expansion are one small local Vite plugin with tests, no extra dependency.
-- **A small vocabulary instead of plumbing.** `threadball`, `thread`, `tighten`, `loosen`, `knit` and `stitch` cover shared state, component state and data loading (Alpine and htmx underneath).
+- **A small vocabulary instead of plumbing, typed.** Thread names and value types are checked at compile time: `tighten('nope', 1)` or `tighten('cartTotal', 3)` (a getter) do not compile, and `stitch<Post[]>()` types the loaded data.
+- **One page, many variants.** Sections live in their own files and are switched on, off and reordered from `example/site.config.ts`. A new microsite is a copy of the example plus a config edit, not a rewrite.
+- **HTML components without a framework.** `<x-input>`, `<x-button>`, `<x-modal>` and friends are plain HTML files expanded at build time, so the built page holds ordinary markup.
+- **Only what is enabled ships.** Disabled sections are absent from the built HTML, and their scripts are never loaded. Stitching and component expansion are one small local Vite plugin with tests, no extra dependency.
 - **Data loading in one spread.** `stitch()` fetches JSON through htmx with loading, error and teardown handled. Requests are limited to an allowlist of hosts.
 - **Animations by attribute.** `data-anim` scroll-in presets (GSAP) and `hover-lift` / `press` transitions, skipped for visitors who prefer reduced motion.
 - **Fail loudly, not silently.** A misspelled section or component, an unclosed tag or a missing marker stops the build with a message naming the problem. One broken section script does not take down the rest of the page.
-- **Safer defaults.** The title and description are escaped, section names cannot reach outside `src/sections/`, and uploaded filenames are never inserted as HTML.
+- **Safer defaults.** The title and description are escaped, section names cannot reach outside the sections folder, and uploaded filenames are never inserted as HTML.
 - **Form that works as a handoff.** Required fields and the image upload are enforced, a dropped image is actually submitted, and the `action` is a clear placeholder for the backend.
 
 ## How to use
 
 1. Copy this repo for the new microsite and run `yarn install`.
-2. Run `yarn dev` and open the URL it prints.
-3. Edit `site.config.js`: title, description, favicon (a file in `public/`), theme and which sections to show.
-4. Replace the placeholder content in `src/sections/*.html` with the real copy and images. Put images in `public/`.
-5. Set the form's `action` in `src/sections/form.html` to the backend endpoint (it posts `multipart/form-data`, including the uploaded `image`).
-6. Run `yarn build` and hand over the `dist/` folder. It is unminified so it stays readable.
+2. Run `yarn dev` and open the URL it prints. It serves the example page.
+3. Edit `example/site.config.ts`: title, description, favicon (a file in `example/public/`), theme and which sections to show.
+4. Replace the placeholder content in `example/src/sections/*.html` with the real copy and images. Put images in `example/public/`.
+5. Set the form's `action` in `example/src/sections/form.html` to the backend endpoint (it posts `multipart/form-data`, including the uploaded `image`).
+6. Run `yarn build:example` and hand over the `example/dist/` folder. It is unminified so it stays readable.
 
-Use `yarn test` to check the section and component plugin after changing it.
+Run `yarn typecheck` after changing TypeScript, and `yarn test` after changing the section and component plugin.
 
 ## Pick sections
 
-Edit `site.config.js`:
+Edit `example/site.config.ts`:
 
-```js
+```ts
 export default {
   title: 'Landing Page',
   description: 'A landing page built with Knit and Stitches', // <meta name="description">
-  favicon: '/favicon.svg', // file in public/
+  favicon: '/favicon.svg', // file in example/public/
   theme: 'theme-b', // class on <html> and the CSS prefix
   stitches: ['hero', 'content', 'shop', 'form', 'footer'], // sections on the page, in order
-}
+} satisfies SiteConfig;
 ```
 
-`title`, `theme` and `stitches` are required. `description` and `favicon` are optional: leave a key out and the matching tag in `index.html` is left as it is (an empty description, `/favicon.svg`).
+`title`, `theme` and `stitches` are required (the `SiteConfig` type checks this). `description` and `favicon` are optional: leave a key out and the matching tag in `example/index.html` is left as it is (an empty description, `/favicon.svg`).
 
-Each name maps to `src/sections/<name>.html`. An unknown name fails the build and names the missing file. Names may use letters, digits, `-` and `_`. Restart `yarn dev` after editing the config (it restarts itself).
+Each name maps to `example/src/sections/<name>.html`. An unknown name fails the build and names the missing file. Names may use letters, digits, `-` and `_`. Restart `yarn dev` after editing the config (it restarts itself).
 
 ## Animations
 
@@ -63,9 +66,9 @@ Add `data-anim="<preset>"` to any element to animate it in once when it scrolls 
 - `data-anim-delay="200"`
 - `data-anim-stagger="100"`: animate the element's children one after another (for lists and grids) instead of the element itself
 
-It runs on GSAP with ScrollTrigger and is skipped for visitors who prefer reduced motion. To add a preset, add a line to `presets` in `src/main.js`.
+It runs on GSAP with ScrollTrigger and is skipped for visitors who prefer reduced motion. To add a preset, add a line to `presets` in `example/src/main.ts`.
 
-Hover/press transitions are Tailwind utilities defined in `src/style.css`:
+Hover/press transitions are Tailwind utilities defined in `example/src/style.css`:
 
 - `hover-lift`: card rises with a shadow on hover
 - `press`: button brightens on hover and shrinks slightly when clicked
@@ -74,7 +77,7 @@ They take Tailwind variants, e.g. `lg:hover-lift`.
 
 ## Components
 
-Small reusable pieces are HTML files in `src/components/`. Use one in a section as an `<x-name>` tag; the build replaces it with the file's markup, so the output is still plain HTML.
+Small reusable pieces are HTML files in `example/src/components/`. Use one in a section as an `<x-name>` tag; the build replaces it with the file's markup, so the output is still plain HTML.
 
 ```html
 <x-input label="Email" type="email" name="email" placeholder="Type your email" required />
@@ -90,14 +93,14 @@ Small reusable pieces are HTML files in `src/components/`. Use one in a section 
 - What goes between the tags fills `{{slot}}`. Components can be nested, including inside another of the same name.
 - If a component uses `{{id}}` and you leave `id` out, it gets a unique one (`x-input-1`, `x-input-2`, …), so labels and inputs stay linked however many times the tag is used. Pass `id` when other markup needs to point at it.
 - End a tag with `/>` or a matching `</x-name>`. An unknown or unclosed component fails the build and names the problem.
-- Comments in a component file are usage notes and are dropped from the output. Each file starts with one showing its attributes.
-- A component with its own state puts `x-data="<name>"` on its root and ships `src/components/<name>.js` calling `knit('<name>', ...)` (see [the knitting vocabulary](#the-knitting-vocabulary)).
+- Comments in a component file are usage notes and are dropped from the output. Each file starts with one listing its attributes, state and threads.
+- A component with its own state puts `x-data="<name>"` on its root and ships `example/src/components/<name>.ts` calling `knit('<name>', ...)` (see [the knitting vocabulary](#the-knitting-vocabulary)).
 
 | Component | Attributes |
 |-----------|------------|
 | `x-input` | `label`, `label-class`, `type`, `name`, `id` (optional), `placeholder`, `autocomplete`, `class`, `required` |
 | `x-checkbox` | `name`, `id` (optional), `required`; slot = label text |
-| `x-dropzone` | `label`, `name`, `id` (optional), `accept`, `required` (any number per page; state in `dropzone.js`) |
+| `x-dropzone` | `label`, `name`, `id` (optional), `accept`, `required` (any number per page; state in `dropzone.ts`) |
 | `x-button` | `type`, `class` (`btn-primary` or `btn-link`); slot = text |
 | `x-modal` | `name` (open it with `tighten('modal', '<name>')`, close with `loosen('modal')`), `labelledby`; slot = header and body |
 | `x-modal-header` | `id`, `title` |
@@ -108,35 +111,49 @@ Small reusable pieces are HTML files in `src/components/`. Use one in a section 
 | `x-item-card` | `sku` (unique per item; keys the saved cart), `name`, `price` (a number), `class`; slot = description. Keeps its own quantity; "Add to cart" lifts it into the `cart` thread |
 | `x-cart` | `title`, `class`; lists the `cart` thread with remove, total (`currency` thread) and clear |
 
-To add one, create `src/components/<name>.html` and use `<x-name>`. Put `{{attrs}}` on the element that should receive extra attributes.
+To add one, create `example/src/components/<name>.html` and use `<x-name>`. Put `{{attrs}}` on the element that should receive extra attributes.
 
 `x-input`, `x-checkbox`, `x-dropzone` and `x-button` pass extra attributes to their `<input>` or `<button>`.
 
-The styles behind them are classes in `src/components.css` (`card`, `heading`, `subheading`, `text-muted`, `label`, `input`, `checkbox-field`, `dropzone`, `btn`, `btn-primary`, `btn-link`, `modal-*`). Change a style there and every use updates. Tailwind classes in the markup still override them.
+The styles behind them are classes in `example/src/components.css` (`card`, `heading`, `subheading`, `text-muted`, `label`, `input`, `checkbox-field`, `dropzone`, `btn`, `btn-primary`, `btn-link`, `modal-*`). Change a style there and every use updates. Tailwind classes in the markup still override them.
 
 ## The knitting vocabulary
 
-State and data loading use a few words from `src/knit.js`, so a microsite never touches Alpine's or htmx's plumbing directly.
+State and data loading use a few words from the library (`src/knit.ts`), so a page never touches Alpine's or htmx's plumbing directly. Import them from the package:
+
+```ts
+import { threadball, thread, tighten, loosen, block, knit, stitch, allowHosts } from 'knit-and-stitches';
+```
 
 | Word | What it does |
 |------|--------------|
-| `threadball({ ... })` | Declares the shared state for the whole page, in `src/threadball.js`. Each key is a **thread**. |
+| `threadball({ ... })` | Declares the shared state for the whole page (`example/src/threadball.ts`). Each key is a **thread**. |
 | `thread('name')` | Reads a thread. In markup you can also just write its name. |
 | `tighten('name', value)` | Sets a thread. Every component that reads it updates. |
 | `loosen('name')` | Puts a thread back to its starting value. |
 | `block(value)` | In `threadball()`: the thread keeps its value across reloads (saved in `localStorage`). |
 | `knit('name', () => ({ ... }))` | Gives a component its own state, used in markup as `x-data="name"`. |
 | `stitch({ get, params })` | Spread into a knit to load JSON: adds `status`, `data`, `error` and `pull()`. |
-| `stitches: [...]` | In `site.config.js`: the sections on the page, in order. |
+| `allowHosts('api.example.com')` | Lets `stitch` reach that host, besides the page's own (called in `example/src/main.ts`). |
+| `stitches: [...]` | In `example/site.config.ts`: the sections on the page, in order. |
 
-**Shared state** lives in one place:
+**Shared state** lives in one place. Register its type once, so every thread name and value is checked:
 
-```js
-// src/threadball.js
-threadball({
-  modal: null,        // which <x-modal> is open
-  selectedPost: null,
-});
+```ts
+// example/src/threadball.ts
+const threads = {
+  modal: null as string | null,        // which <x-modal> is open
+  selectedPost: null as Post | null,
+  cart: block<CartLine[]>([]),
+  get cartTotal(): number { return this.cart.reduce((sum, line) => sum + line.qty * line.price, 0); },
+};
+
+type ExampleThreads = typeof threads;
+declare module 'knit-and-stitches' {
+  interface Threads extends ExampleThreads {}
+}
+
+threadball(threads);
 ```
 
 ```html
@@ -144,20 +161,21 @@ threadball({
 <p x-text="selectedPost?.title"></p>
 ```
 
+Now `thread('cart')` is a `CartLine[]`, and `tighten('nope', 1)`, `tighten('modal', 42)` and `tighten('cartTotal', 3)` (a getter) are compile errors. Without the `Threads` step (plain JavaScript, the script-tag build) names are plain strings and values `unknown`.
+
 **Keeping a thread across reloads:** wrap its starting value in `block()`. Blocking is what knitters do to set a finished piece so it keeps its shape.
 
-```js
-// src/threadball.js
-cart: block([]),  // saved as "threadball:cart" in localStorage
+```ts
+cart: block<CartLine[]>([]),  // saved as "threadball:cart" in localStorage
 ```
 
 Every `tighten` and `loosen` is saved, so `loosen('cart')` empties the saved cart too. A saved value that cannot be read is dropped and the thread starts fresh. Only block plain data (arrays, objects, strings, numbers); it is stored as JSON.
 
-**A component** gets its own state with `knit`, and talks to others only through threads:
+**A component** gets its own state with `knit`, and talks to others only through threads. Inside its methods `this` is typed as the state plus Alpine's magics (`$el`, `$refs`, …):
 
-```js
-// src/components/counter.js  ->  <div x-data="counter">
-import { knit, tighten } from '../knit.js';
+```ts
+// example/src/components/counter.ts  ->  <div x-data="counter">
+import { knit, tighten } from 'knit-and-stitches';
 
 knit('counter', () => ({
   count: 0,
@@ -168,14 +186,14 @@ knit('counter', () => ({
 
 **Lifting state up.** Keep a value in the component while only it cares, and move it into a thread once another component needs it. `x-item-card` and `x-cart` in the `shop` section show this: each card keeps its own quantity, and "Add to cart" calls `tighten('cart', …)`. The cart and every card's "N in cart" line read that same thread, so none of them knows about the others. The `cart` thread is blocked, so the cart survives a reload.
 
-Every file in `src/components/*.js` is loaded automatically. Never write `x-data="{ … }"` in markup; make a `knit` instead.
+Every file in `example/src/components/*.ts` is loaded automatically. Never write `x-data="{ … }"` in markup; make a `knit` instead.
 
-**Loading data** is one spread. `stitch` makes the request through htmx, tracks loading, success and errors, and cancels the request if the component is removed:
+**Loading data** is one spread. `stitch` makes the request through htmx, tracks loading, success and errors, and cancels the request if the component is removed. Its type arguments say what the URL returns and what `params()` reads from the knit:
 
-```js
-// src/components/posts.js
+```ts
+// example/src/components/posts.ts
 knit('posts', () => ({
-  ...stitch({
+  ...stitch<Post[], { limit: number }>({
     get: 'https://jsonplaceholder.typicode.com/posts',
     params() { return { _limit: this.limit }; },
   }),
@@ -190,29 +208,61 @@ knit('posts', () => ({
 <template x-for="post in data" :key="post.id">…</template>
 ```
 
-It loads on start. If the knit has its own `init()`, call `this.pull()` there. Requests may only go to the hosts in `htmxHosts` in `src/main.js`; anything else ends in `status = 'error'` with a message naming the host to add.
+It loads on start. If the knit has its own `init()`, call `this.pull()` there. Requests may only go to the page's own host and the hosts passed to `allowHosts()`; anything else ends in `status = 'error'` with a message naming the host to allow.
 
-Mistakes fail loudly: `tighten('nope', 1)` throws `Unknown settable thread "nope"`, and a missing `stitches` list stops the build.
+Mistakes fail loudly: besides the compile errors, `tighten('nope', 1)` in markup or plain JavaScript throws `Unknown settable thread "nope"`, and a missing `stitches` list stops the build.
+
+## The library
+
+`yarn build` bundles the library into `dist/`, with Alpine, htmx and `@alpinejs/persist` included, so a page needs nothing else:
+
+- `dist/knit.js`: ES module, with type declarations (`dist/index.d.ts`)
+- `dist/knit.iife.js`: for a plain `<script>` tag, exposes `window.Knit`
+
+Both export the vocabulary, `money`, `Alpine` (call `Alpine.start()` once, after the threadball and every knit) and `htmx`. The types are exported too: `Threads`, `ThreadName`, `ThreadValue`, `SettableThreadName`, `KnitFactory`, `Stitch`, `StitchOptions`, `StitchParams`, `StitchStatus`.
+
+```ts
+import { threadball, block, knit, tighten, thread, Alpine } from 'knit-and-stitches';
+```
+
+```html
+<body x-data="threadball">
+  <button x-data="liker" @click="like()">Like <span x-text="likes"></span></button>
+
+  <script src="knit.iife.js"></script>
+  <script>
+    const { threadball, block, knit, tighten, thread, Alpine } = Knit;
+    threadball({ likes: block(0) });
+    knit('liker', () => ({ like() { tighten('likes', thread('likes') + 1); } }));
+    Alpine.start(); // once, after the threadball and every knit
+  </script>
+</body>
+```
+
+Only the runtime is in the bundle: components, sections, styles, the sections plugin and the focus plugin (used by `x-modal`) belong to the example page.
 
 ## Add a section
 
-1. Create `src/sections/<name>.html`. The root element needs `data-section="<name>"`.
-2. Optional state: create `src/sections/<name>.js` and call `knit('<name>', ...)` in it (use `x-data="<name>"` in the HTML). It is only loaded when the section is on the page. For DOM work outside Alpine, it may also export `init(root, Alpine)`, which runs once per matching element before Alpine starts.
-3. Add `<name>` to `stitches` in `site.config.js`.
+1. Create `example/src/sections/<name>.html`. The root element needs `data-section="<name>"`.
+2. Optional state: create `example/src/sections/<name>.ts` and call `knit('<name>', ...)` in it (use `x-data="<name>"` in the HTML). It is only loaded when the section is on the page. For DOM work outside Alpine, it may also export `init(root, Alpine)`, which runs once per matching element before Alpine starts.
+3. Add `<name>` to `stitches` in `example/site.config.ts`.
 
 A section can be listed more than once. Write `{{uid}}` where an id or name must differ per copy: it becomes `<name>-1`, `<name>-2`, … (the `form` section uses it for its agreement modal: `tighten('modal', 'agreement-{{uid}}')`).
 
 ## Commands
 
 ```bash
-yarn dev    # dev server, reloads when section files change
-yarn build  # output in dist/
-yarn test   # tests for the section and component plugin
+yarn dev            # the example page, reloads when section or component files change
+yarn build          # the library: dist/knit.js, dist/knit.iife.js and .d.ts types
+yarn build:example  # the example page: example/dist/
+yarn preview        # serve example/dist/
+yarn typecheck      # type-check the library, example, plugin and configs
+yarn test           # tests for the section and component plugin
 ```
 
 ## Hosting under a subpath
 
-Built asset URLs are absolute (`/assets/...`, `/favicon.svg`), so the page works at the domain root. For a subpath, set `base: '/sub/'` in `vite.config.js` and prefix `favicon` in `site.config.js` the same way (the favicon path is not rewritten by `base`).
+Built asset URLs are absolute (`/assets/...`, `/favicon.svg`), so the page works at the domain root. For a subpath, set `base: '/sub/'` in `example/vite.config.ts` and prefix `favicon` in `example/site.config.ts` the same way (the favicon path is not rewritten by `base`).
 
 ## Contributing
 

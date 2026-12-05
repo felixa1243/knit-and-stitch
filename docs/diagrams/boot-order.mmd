@@ -1,13 +1,14 @@
 sequenceDiagram
-  participant M as main.js
-  participant H as htmx
+  participant M as main.ts
+  participant K as knit-and-stitches
   participant A as Alpine
   participant S as section scripts
-  M->>H: config: host allowlist, header shim
-  M->>A: Alpine.directive('htmx')
-  M->>A: threadball.js: threadball() + every src/components/*.js: knit()
+  M->>K: import: persist plugin, htmx host allowlist, header shim, x-htmx directive
+  M->>A: Alpine.plugin(focus)
+  M->>K: allowHosts('jsonplaceholder.typicode.com')
+  M->>A: threadball.ts: threadball() + every components/*.ts: knit()
   M->>S: for each [data-section] with a script: import it
-  Note over S: e.g. form.js calls knit('form')
+  Note over S: e.g. form.ts calls knit('form')
   M->>A: Alpine.start()
   Note over A: knits run init(): posts calls pull()
   M->>M: animate(): GSAP ScrollTrigger on [data-anim]
