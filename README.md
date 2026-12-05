@@ -2,6 +2,17 @@
 
 A single landing page built from section files. You pick the sections, their order and the theme in `site.config.js`; only the enabled sections end up in the built page. Output is unminified so it can be handed to a backend developer.
 
+## How to use
+
+1. Copy this repo for the new microsite and run `yarn install`.
+2. Run `yarn dev` and open the URL it prints.
+3. Edit `site.config.js`: title, description, favicon (a file in `public/`), theme and which sections to show.
+4. Replace the placeholder content in `src/sections/*.html` with the real copy and images. Put images in `public/`.
+5. Set the form's `action` in `src/sections/form.html` to the backend endpoint (it posts `multipart/form-data`, including `receipt_photo`).
+6. Run `yarn build` and hand over the `dist/` folder. It is unminified so it stays readable.
+
+Use `yarn test` to check the section-stitching plugin after changing it.
+
 ## Pick sections
 
 Edit `site.config.js`:
