@@ -3,11 +3,11 @@
 <div x-data="posts" data-limit="{{limit}}" class="card w-full max-w-2xl {{class}}" {{attrs}}>
   <div class="flex items-center justify-between gap-4 mb-4">
     <p class="text-muted" aria-live="polite">
-      <span x-show="status === 'loading'">Loading posts…</span>
+      <span x-show="status === 'loading'" class="inline-flex items-center gap-2"><x-spinner class="size-4" aria-hidden="true" />Loading posts…</span>
       <span x-show="status === 'success'" x-text="`${data?.length ?? 0} posts`"></span>
       <span x-show="status === 'error'" class="text-red-600" x-text="error"></span>
     </p>
-    <x-button type="button" class="btn-primary px-4 py-2 text-sm" x-on:click="reload()" x-bind:disabled="status === 'loading'">Reload</x-button>
+    <x-button type="button" class="btn-primary px-4 py-2 text-sm" x-on:click="pull()" x-bind:disabled="status === 'loading'">Reload</x-button>
   </div>
   <ul class="divide-y divide-gray-200" x-show="data?.length" x-bind:class="status === 'loading' && 'opacity-50'">
     <template x-for="post in data" :key="post.id">
