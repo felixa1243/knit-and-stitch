@@ -1,0 +1,51 @@
+<!--
+  <x-cart title="Your cart" />
+
+  Lists what <x-item-card>s added: one row per line, a running total, Remove per line and
+  "Clear cart". It is the other half of the "lifting state up" demo: it keeps no list of its
+  own and only renders the shared "cart" thread.
+
+  Attributes
+    title   heading text, also the <aside>'s accessible name.
+    class   extra classes on the <aside> (e.g. lg:sticky lg:top-8 to keep it in view).
+    any other attribute (data-anim, aria-*) lands on the <aside> through {{attrs}}.
+
+  State (knit "cart", cart.ts)
+    own      none: no copy of the cart, so it can never drift out of sync with the cards.
+    reads    cart (the lines), cartCount and cartTotal (getters in threadball.ts),
+             currency (through money()).
+    writes   cart, through remove(id) and clear().
+
+  cart, cartCount and cartTotal are written bare in the markup because the threadball is the
+  outermost Alpine scope (<body x-data="threadball">): every component can read its threads by name.
+  The cart is blocked (saved to localStorage), so it reappears with its lines after a reload.
+-->
+<aside x-data="cart" class="card sm:p-6 {{class}}" aria-label="{{title}}" {{attrs}}>
+  <div class="flex items-center justify-between gap-4 mb-2">
+    <h3 class="subheading">{{title}}</h3>
+    <!-- cartCount adds up quantities (2 yarn + 1 book = 3 items), not lines -->
+    <span class="text-muted" aria-live="polite" x-text="`${cartCount} ${cartCount === 1 ? 'item' : 'items'}`"></span>
+  </div>
+  <p class="text-muted py-4" x-show="!cart.length">Your cart is empty.</p>
+  <ul class="divide-y divide-gray-200" x-show="cart.length">
+    <!-- :key="line.id" (the sku) lets Alpine keep each row when others are added or removed -->
+    <template x-for="line in cart" :key="line.id">
+      <li class="flex items-center justify-between gap-3 py-3">
+        <div>
+          <p class="font-semibold" x-text="line.name"></p>
+          <p class="text-muted tabular-nums" x-text="`${line.qty} × ${money(line.price)}`"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="font-semibold tabular-nums" x-text="money(line.qty * line.price)"></span>
+          <!-- every button says "Remove", so the label names the item for screen readers -->
+          <button type="button" class="btn-link text-sm" x-on:click="remove(line.id)" x-bind:aria-label="`Remove ${line.name}`">Remove</button>
+        </div>
+      </li>
+    </template>
+  </ul>
+  <div class="flex items-center justify-between border-t border-gray-200 pt-4 mt-2" x-show="cart.length">
+    <span class="font-semibold">Total</span>
+    <span class="text-xl font-bold tabular-nums" x-text="money(cartTotal)"></span>
+  </div>
+  <x-button type="button" class="btn-link mt-3 text-sm" x-show="cart.length" x-on:click="clear()">Clear cart</x-button>
+</aside>

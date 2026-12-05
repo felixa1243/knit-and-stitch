@@ -2,27 +2,48 @@
   "name": "knit-and-stitches",
   "private": true,
   "version": "0.0.0",
-  "description": "Stitch landing pages together from plain HTML sections and components.",
+  "description": "A small typed vocabulary over Alpine and htmx for microsites, with an example landing page stitched from plain HTML sections and components.",
   "license": "MIT",
   "type": "module",
+  "main": "./dist/knit.js",
+  "module": "./dist/knit.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/knit.js"
+    },
+    "./iife": "./dist/knit.iife.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test": "node --test \"vite/**/*.test.js\""
+    "dev": "vite --config example/vite.config.ts",
+    "build": "vite build && tsc -p tsconfig.lib.json",
+    "build:example": "vite build --config example/vite.config.ts",
+    "preview": "vite preview --config example/vite.config.ts",
+    "typecheck": "tsc",
+    "test": "node --test \"vite/**/*.test.ts\""
   },
   "devDependencies": {
+    "@alpinejs/focus": "^3.17.6",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/alpinejs__focus": "^3.13.4",
+    "@types/node": "^24",
+    "@types/postcss-prefix-selector": "^2.2.1",
+    "gsap": "^3.15.1",
+    "iconify-icon": "^2.3.0",
     "postcss-prefix-selector": "^2.2.1",
     "tailwindcss": "^4.3.5",
+    "typescript": "^5.9",
     "vite": "^6.4.6"
   },
   "dependencies": {
-    "@alpinejs/focus": "^3.17.6",
     "@alpinejs/persist": "^3",
+    "@types/alpinejs": "^3.17.0",
+    "@types/alpinejs__persist": "^3.17.0",
     "alpinejs": "^3.17.6",
-    "gsap": "^3.15.1",
-    "htmx.org": "^2",
-    "iconify-icon": "^2.3.0"
+    "htmx.org": "^2"
   }
 }

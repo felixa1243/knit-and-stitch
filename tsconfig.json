@@ -1,0 +1,25 @@
+{
+  // `yarn typecheck`: checks the library, the example page, the build plugin and the configs.
+  // Nothing is emitted here; tsconfig.lib.json writes the library's .d.ts files.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    // Node runs the plugin tests by stripping types, which only works for erasable syntax and .ts imports
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    // the example imports the library by its package name, as another site would
+    "paths": { "knit-and-stitches": ["./src/index.ts"] }
+  },
+  "include": ["src", "example", "vite", "vite.config.ts"],
+  "exclude": ["example/dist"]
+}

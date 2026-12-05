@@ -1,0 +1,39 @@
+<!--
+  <x-modal name="details" labelledby="details-title">
+    <x-modal-header id="details-title" title="Details" />
+    <x-modal-body>…</x-modal-body>
+  </x-modal>
+
+  A dialog over the page. Open it from anywhere with tighten('modal', 'details'), close it
+  with loosen('modal') (or the header's X, Esc, or a click on the dark backdrop).
+
+  Attributes
+    name         required. Unique per page: the "modal" thread holds the name of the open modal,
+                 so two modals with one name would open together. In a section that may be
+                 listed twice, use name="details-{{uid}}".
+    labelledby   the id of the title inside it (the <x-modal-header> id), read out as the
+                 dialog's name by screen readers.
+    slot         an <x-modal-header> and an <x-modal-body>.
+
+  State (knit "modal", modal.ts)
+    own      name (passed as modal('<name>')).
+    reads    modal: the dialog is open while the thread equals its name.
+    writes   modal, through close().
+  Only one modal can be open at a time, because there is one "modal" thread.
+
+  x-trap (from @alpinejs/focus) keeps Tab inside the dialog, makes the rest of the page inert
+  and stops it scrolling while open, then returns focus to where it was on close.
+-->
+<!-- x-cloak hides it until Alpine starts, so it does not flash open on page load -->
+<div x-data="modal('{{name}}')" x-cloak x-show="open" x-transition.opacity.duration.200ms x-trap.inert.noscroll="open"
+  x-on:keydown.esc.window="close()" x-on:click.self="close()" class="modal" role="dialog"
+  aria-modal="true" aria-labelledby="{{labelledby}}">
+  <!-- the panel: scales in after the backdrop has started fading in (delay-100);
+       visitors who prefer reduced motion get the fade without the scale -->
+  <div x-show="open"
+    x-transition:enter="transition ease-out duration-200 delay-100 motion-reduce:transition-opacity"
+    x-transition:enter-start="opacity-0 scale-50" x-transition:enter-end="opacity-100 scale-100"
+    class="modal-dialog no-scrollbar">
+    {{slot}}
+  </div>
+</div>
