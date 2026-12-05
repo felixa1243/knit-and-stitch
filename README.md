@@ -4,7 +4,7 @@ A single landing page built from section files. You pick the sections, their ord
 
 ## The problem this solves
 
-**Primary problem:** use Node libraries (Tailwind, Alpine, AOS, Iconify) on plain, vanilla HTML without the overhead of a framework. No React/Vue/Astro, no templating engine, no runtime dependency beyond the libraries themselves. Vite only bundles; the output is ordinary HTML, CSS and JS that a backend developer can read and take over.
+**Primary problem:** use Node libraries (Tailwind, Alpine, GSAP, Iconify) on plain, vanilla HTML without the overhead of a framework. No React/Vue/Astro, no templating engine, no runtime dependency beyond the libraries themselves. Vite only bundles; the output is ordinary HTML, CSS and JS that a backend developer can read and take over.
 
 **What was solved on top of that**
 
@@ -47,6 +47,10 @@ export default {
 `title`, `theme` and `sections` are required. `description` and `favicon` are optional: leave a key out and the matching tag in `index.html` is left as it is (an empty description, `/favicon.svg`).
 
 Each name maps to `src/sections/<name>.html`. An unknown name fails the build and names the missing file. Names may use letters, digits, `-` and `_`. Restart `yarn dev` after editing the config (it restarts itself).
+
+## Animations
+
+Add `data-anim="fade-up"` (or `fade-right`, `zoom-in`) to any element to animate it in once when it scrolls into view, and optionally `data-anim-duration="600"` (ms). It runs on GSAP with ScrollTrigger and is skipped for visitors who prefer reduced motion. To add a preset, add a line to `presets` in `src/main.js`.
 
 ## Add a section
 
