@@ -45,13 +45,18 @@ const animate = () => {
         const from = presets[el.dataset.anim];
         if (!from) return console.warn(`Unknown data-anim "${el.dataset.anim}"`);
         const { animDuration, animDelay, animStagger } = el.dataset;
-        gsap.from(animStagger ? el.children : el, {
-            opacity: 0, ...from,
+        // explicit end values: from() reads them off the element, which reads "hidden" if a refresh re-measures mid-way;
+        // clearProps hands transform back to CSS so hover-lift still works afterwards
+        gsap.fromTo(animStagger ? el.children : el, { opacity: 0, ...from }, {
+            opacity: 1, x: 0, y: 0, scale: 1,
             duration: ms(animDuration, 600), delay: ms(animDelay, 0), stagger: ms(animStagger, 0),
-            ease: "power2.out",
+            ease: "power2.out", clearProps: "opacity,transform,translate,rotate,scale",
             scrollTrigger: { trigger: el, start: "top 85%", once: true },
         });
     });
+    // content that arrives later (stitch() data, x-show) moves sections down: re-measure when the page height changes
+    let pending;
+    new ResizeObserver(() => { clearTimeout(pending); pending = setTimeout(() => ScrollTrigger.refresh(), 100); }).observe(document.body);
 };
 
 const modules = import.meta.glob('./sections/*.js');
