@@ -16,6 +16,8 @@ export default {
 }
 ```
 
+`title`, `theme` and `sections` are required. `description` and `favicon` are optional: leave a key out and the matching tag in `index.html` is left as it is (an empty description, `/favicon.svg`).
+
 Each name maps to `src/sections/<name>.html`. An unknown name fails the build and names the missing file. Names may use letters, digits, `-` and `_`. Restart `yarn dev` after editing the config (it restarts itself).
 
 ## Add a section
@@ -33,3 +35,7 @@ yarn dev    # dev server, reloads when section files change
 yarn build  # output in dist/
 yarn test   # tests for the stitching plugin
 ```
+
+## Hosting under a subpath
+
+Built asset URLs are absolute (`/assets/...`, `/favicon.svg`), so the page works at the domain root. For a subpath, set `base: '/sub/'` in `vite.config.js` and prefix `favicon` in `site.config.js` the same way (the favicon path is not rewritten by `base`).
