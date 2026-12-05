@@ -29,3 +29,10 @@ test('missing section throws with its path', () => {
 test('missing marker throws', () => {
   assert.throws(() => stitchSections('<html><body></body></html>', cfg([]), read), /<!-- sections -->/);
 });
+test('rejects section names that escape the directory', () => {
+  assert.throws(() => stitchSections(shell, cfg(['../secret']), read), /Invalid section name/);
+});
+test('escapes the title', () => {
+  const out = stitchSections(shell, { ...cfg([]), title: 'Q&A <b>' }, read);
+  assert.match(out, /<title>Q&amp;A &lt;b><\/title>/);
+});

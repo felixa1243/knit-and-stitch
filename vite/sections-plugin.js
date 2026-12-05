@@ -6,13 +6,14 @@ const MARKER = '<!-- sections -->';
 export function stitchSections(html, config, readSection) {
   if (!html.includes(MARKER)) throw new Error(`index.html is missing the ${MARKER} marker`);
   const body = config.sections.map((name) => {
+    if (!/^[\w-]+$/.test(name)) throw new Error(`Invalid section name "${name}" (use letters, digits, - and _)`);
     const src = readSection(name);
     if (src === null) throw new Error(`Section "${name}" not found: src/sections/${name}.html`);
     return src;
   }).join('\n');
   return html
     .replace(MARKER, () => body)
-    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${config.title}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${config.title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>`)
     .replace(/<html([^>]*?)(\sclass="[^"]*")?(\s*)>/, (_, attrs, _cls, sp) => `<html${attrs} class="${config.theme}"${sp}>`);
 }
 
