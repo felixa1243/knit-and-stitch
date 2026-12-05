@@ -11,6 +11,15 @@ export function stitchSections(html, config, readSection) {
     if (src === null) throw new Error(`Section "${name}" not found: src/sections/${name}.html`);
     return src;
   }).join('\n');
+  const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  // only touch a tag when the config sets its key; a missing tag then fails loudly
+  const setTag = (out, key, re, make, what) => {
+    if (config[key] === undefined) return out;
+    if (!re.test(out)) throw new Error(`index.html is missing the ${what} tag needed for "${key}"`);
+    return out.replace(re, () => make(esc(config[key])));
+  };
+  html = setTag(html, 'favicon', /<link rel="icon"[^>]*>/, (v) => `<link rel="icon" href="${v}">`, '<link rel="icon">');
+  html = setTag(html, 'description', /<meta name="description"[^>]*>/, (v) => `<meta name="description" content="${v}">`, '<meta name="description">');
   return html
     .replace(MARKER, () => body)
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${config.title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>`)

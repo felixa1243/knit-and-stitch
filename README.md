@@ -9,6 +9,8 @@ Edit `site.config.js`:
 ```js
 export default {
   title: 'Brand Campaign',
+  description: 'Brand Campaign microsite', // <meta name="description">
+  favicon: '/favicon.svg', // file in public/
   theme: 'theme-b', // class on <html> and the CSS prefix
   sections: ['hero', 'content', 'form', 'footer'], // order = page order
 }

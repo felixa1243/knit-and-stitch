@@ -36,3 +36,21 @@ test('escapes the title', () => {
   const out = stitchSections(shell, { ...cfg([]), title: 'Q&A <b>' }, read);
   assert.match(out, /<title>Q&amp;A &lt;b><\/title>/);
 });
+
+const meta = '<html class="o"><head><title>T</title><link rel="icon" href="/vite.svg"><meta name="description" content=""></head><body><!-- sections --></body></html>';
+test('sets favicon and description', () => {
+  const out = stitchSections(meta, { ...cfg([]), favicon: '/f.svg', description: 'Desc' }, read);
+  assert.match(out, /<link rel="icon" href="\/f\.svg">/);
+  assert.match(out, /<meta name="description" content="Desc">/);
+});
+test('escapes quotes in description', () => {
+  const out = stitchSections(meta, { ...cfg([]), description: 'A "b" & <c>' }, read);
+  assert.match(out, /content="A &quot;b&quot; &amp; &lt;c>"/);
+});
+test('missing icon or description tag throws', () => {
+  assert.throws(() => stitchSections(shell, { ...cfg([]), favicon: '/f.svg' }, read), /rel="icon"/);
+  assert.throws(() => stitchSections(shell, { ...cfg([]), description: 'x' }, read), /name="description"/);
+});
+test('configs without the new keys leave the tags alone', () => {
+  assert.match(stitchSections(meta, cfg([]), read), /href="\/vite\.svg"/);
+});
