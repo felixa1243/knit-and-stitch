@@ -67,8 +67,9 @@ Errors stop the build: an unknown section or component, an unclosed `<x-…>` ta
 
 <sub>Source: [diagrams/state.mmd](diagrams/state.mmd)</sub>
 
-- **The threadball** (`src/threadball.js`) holds only what more than one component needs: here the date range, the open modal and the selected post.
-- **Each knit keeps its own state** under its own name (`modal`, `dropzone`, `posts`, `form`).
+- **The threadball** (`src/threadball.js`) holds only what more than one component needs: here the date range, the open modal, the selected post and the cart.
+- **Each knit keeps its own state** under its own name (`modal`, `dropzone`, `posts`, `form`, `itemCard`, `cart`).
+- **Lift state up when it is shared.** An `x-item-card` keeps its quantity to itself; "Add to cart" moves it into the `cart` thread, which `x-cart` and the other cards read.
 - **Components talk through threads.** `tighten('modal', 'post')` in one component updates every component reading the `modal` thread, so one component "broadcasts" to others without knowing they exist. `thread`, `tighten` and `loosen` are importable in JS and also reachable from markup, because the threadball is the outermost Alpine scope.
 - **Fail loudly.** `thread`, `tighten` and `loosen` throw on a name the threadball does not declare, so a typo cannot silently create a stray local value. Getters (like `dateRangeLabel`) can be read but not tightened.
 

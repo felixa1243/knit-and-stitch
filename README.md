@@ -47,7 +47,7 @@ export default {
   description: 'A landing page built with Knit and Stitches', // <meta name="description">
   favicon: '/favicon.svg', // file in public/
   theme: 'theme-b', // class on <html> and the CSS prefix
-  stitches: ['hero', 'content', 'form', 'footer'], // sections on the page, in order
+  stitches: ['hero', 'content', 'shop', 'form', 'footer'], // sections on the page, in order
 }
 ```
 
@@ -104,6 +104,8 @@ Small reusable pieces are HTML files in `src/components/`. Use one in a section 
 | `x-posts` | `limit`, `class`; latest posts from JSONPlaceholder via htmx, click one to open the `post` modal |
 | `x-spinner` | `label` (read by screen readers), `class` (size it, e.g. `size-10`) |
 | `x-countdown` | `to` (date, e.g. `2077-12-31T00:00:00`; add `Z` or `+07:00` to fix the time zone), `label`, `class`; slot = message once the date has passed |
+| `x-item-card` | `sku` (unique per item; keys the cart line), `name`, `price` (a number), `class`; slot = description. Keeps its own quantity; "Add to cart" lifts it into the `cart` thread |
+| `x-cart` | `title`, `class`; lists the `cart` thread with remove, total (`currency` thread) and clear |
 
 To add one, create `src/components/<name>.html` and use `<x-name>`. Put `{{attrs}}` on the element that should receive extra attributes.
 
@@ -152,6 +154,8 @@ knit('counter', () => ({
   showDetails() { tighten('modal', 'details'); },
 }));
 ```
+
+**Lifting state up.** Keep a value in the component while only it cares, and move it into a thread once another component needs it. `x-item-card` and `x-cart` in the `shop` section show this: each card keeps its own quantity, and "Add to cart" calls `tighten('cart', …)`. The cart and every card's "N in cart" line read that same thread, so none of them knows about the others.
 
 Every file in `src/components/*.js` is loaded automatically. Never write `x-data="{ … }"` in markup; make a `knit` instead.
 
