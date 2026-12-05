@@ -2,6 +2,23 @@
 
 A single landing page built from section files. You pick the sections, their order and the theme in `site.config.js`; only the enabled sections end up in the built page. Output is unminified so it can be handed to a backend developer.
 
+## The problem this solves
+
+**Primary problem:** use Node libraries (Tailwind, Alpine, AOS, Iconify) on plain, vanilla HTML without the overhead of a framework. No React/Vue/Astro, no templating engine, no runtime dependency beyond the libraries themselves. Vite only bundles; the output is ordinary HTML, CSS and JS that a backend developer can read and take over.
+
+**What was solved on top of that**
+
+Going past the original goal (libraries on a single HTML file), the boilerplate now handles reuse across microsites:
+
+- **One page, many variants.** Sections live in their own files and are switched on, off and reordered from `site.config.js`. A new microsite is a copy of the repo plus a config edit, not a rewrite.
+- **Only what is enabled ships.** Disabled sections are absent from the built HTML, and their JavaScript is never loaded. The stitching is a small local Vite plugin (about 40 lines, no new dependency), with tests.
+- **Per-section behaviour without a framework.** A section may ship a `<name>.js` exporting `init(root, Alpine)`. It loads lazily and only when the section is on the page, and it fixed a crash that happened whenever the form was missing.
+- **Fail loudly, not silently.** A misspelled section, a missing marker or a bad section name stops the build with a message naming the problem. One broken section script no longer takes down the rest of the page.
+- **Safer defaults.** Filenames are no longer inserted as HTML, the title and description are escaped, and section names cannot reach outside `src/sections/`.
+- **Form that works as a handoff.** Required fields and the receipt upload are enforced, the dropped receipt is actually submitted, invalid files reset the preview, and the `action` is a clear placeholder for the backend.
+- **Site-level settings in one place.** Title, description, favicon and theme come from `site.config.js`, and the CSS theme prefix follows the same value.
+- **Clean-up.** Unused `gsap`, `.btn-pill`, dead classes and a leftover template asset were removed, and label contrast was raised to pass WCAG AA.
+
 ## How to use
 
 1. Copy this repo for the new microsite and run `yarn install`.
