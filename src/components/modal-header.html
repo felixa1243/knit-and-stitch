@@ -1,4 +1,17 @@
-<!-- <x-modal-header id="detailsTitle" title="Details" />  (inside <x-modal>; the X calls its close()) -->
+<!--
+  <x-modal-header id="details-title" title="Details" />
+
+  The title row of an <x-modal>, with a close (X) button. Use it only inside <x-modal>:
+  the X calls close() from the modal's knit, which exists only there.
+
+  Attributes
+    id      the id the <x-modal labelledby="…"> points at, so screen readers announce the title
+            when the dialog opens. Pass it explicitly to match labelledby (left out, it gets a
+            generated id that labelledby would not know).
+    title   the heading text.
+
+  No state of its own.
+-->
 <div class="modal-header">
   <h3 id="{{id}}" class="modal-title">{{title}}</h3>
   <button type="button" x-on:click="close()" aria-label="close modal" class="modal-close">

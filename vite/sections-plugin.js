@@ -37,7 +37,8 @@ export function expandComponents(html, readComponent, ids = new Map()) {
     const tpl = readComponent(name);
     if (tpl === null) throw new Error(`Component "${name}" not found: src/components/${name}.html`);
     // a component's own comments are usage notes: drop them so their examples are not expanded
-    const body = tpl.replace(/<!--[\s\S]*?-->/g, '').trim();
+    // (a comment alone on its lines goes with those lines, so dist/ has no blank gaps)
+    const body = tpl.replace(/^[ \t]*<!--[\s\S]*?-->[ \t]*\r?\n|<!--[\s\S]*?-->/gm, '').trim();
     const named = new Set([...body.matchAll(/\{\{\s*([\w-]+)\s*\}\}/g)].map((t) => t[1]));
     // slot lines keep their own indentation from the section; drop it, the component's indentation is added below
     const lines = slot.trim().split('\n');

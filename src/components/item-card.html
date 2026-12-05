@@ -1,11 +1,37 @@
-<!-- <x-item-card sku="yarn" name="Wool yarn" price="12.5">Short description</x-item-card>
-     Quantity is local to the card; "Add to cart" lifts it into the cart thread (item-card.js). sku must be unique per item (it keys the cart line). -->
+<!--
+  <x-item-card sku="yarn" name="Wool yarn" price="12.5">Short description</x-item-card>
+
+  One product with a quantity stepper and an "Add to cart" button. It is half of the
+  "lifting state up" demo: the quantity lives here until it is added, then it moves into the
+  shared "cart" thread, which <x-cart> renders.
+
+  Attributes
+    sku     required. Unique per item. It keys the line in the cart and in the saved cart
+            (localStorage), so keep it stable: changing it orphans lines visitors already saved.
+    name    required. Shown as the heading and copied into the cart line.
+    price   required. A plain number (12.5, not "$12.50"); money() formats it in the
+            "currency" thread.
+    class   extra classes on the <article>.
+    slot    the description under the name.
+    any other attribute (data-anim, @click, aria-*) lands on the <article> through {{attrs}}.
+
+  State (knit "itemCard", item-card.js)
+    own      qty: how many this card will add. Starts at 1, never goes below 1, resets to 1 after adding.
+    reads    cart (for "N in cart"), currency (through money()).
+    writes   cart, only through add().
+
+  The values reach the knit through data-* attributes, not inline x-data, because the build
+  fills them in as plain text; item-card.js reads and checks them in init() and throws on
+  a missing sku or name, or a price that is not a number.
+-->
 <article x-data="itemCard" data-sku="{{sku}}" data-name="{{name}}" data-price="{{price}}"
   class="card sm:p-6 flex flex-col gap-3 hover-lift {{class}}" {{attrs}}>
   <h3 class="subheading">{{name}}</h3>
+  <!-- grow pushes price and buttons to the bottom, so cards in a row line up whatever the description length -->
   <p class="text-gray-600 grow">{{slot}}</p>
   <p class="text-xl font-bold tabular-nums" x-text="money(price)"></p>
   <div class="flex items-center gap-3">
+    <!-- quantity stepper: local state only, the cart does not change until "Add to cart" -->
     <div class="flex items-center rounded-md border border-gray-300" role="group" aria-label="Quantity of {{name}}">
       <button type="button" class="px-3 py-2 cursor-pointer disabled:opacity-40 disabled:cursor-default" x-on:click="less()" x-bind:disabled="qty <= 1" aria-label="Decrease quantity">−</button>
       <span class="w-8 text-center tabular-nums" x-text="qty"></span>
@@ -13,5 +39,7 @@
     </div>
     <x-button type="button" class="btn-primary grow px-4 py-2" x-on:click="add()">Add to cart</x-button>
   </div>
+  <!-- read back from the cart thread, so it also changes when <x-cart> removes or clears the item;
+       aria-live announces the new count after "Add to cart" -->
   <p class="text-muted" aria-live="polite"><span x-show="inCart" x-text="`${inCart} in cart`"></span></p>
 </article>
